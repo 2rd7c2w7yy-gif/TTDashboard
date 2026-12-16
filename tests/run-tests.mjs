@@ -1,0 +1,283 @@
+/**
+ * Selbsttest ohne Netzwerk und ohne API-Key.
+ *
+ * 1. Bündelt die Quellen mit esbuild (kein separater Build-Schritt nötig).
+ * 2. Logik-Test: prüft Profile, Statusbericht, Quellen und Frage-Antworten
+ *    aus src/teamData.ts und src/assistant.ts.
+ * 3. UI-Test: rendert src/App.tsx in jsdom und klickt alle Tabs, die
+ *    Mannschaftsauswahl, Filter, Status-Button, Assistent und Dark Mode durch.
+ *
+ * Aufruf: npm run test:ui
+ */
+import { mkdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+import { JSDOM } from 'jsdom';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, '..');
+const cacheDir = resolve(root, 'node_modules/.cache/tt-tests');
+mkdirSync(cacheDir, { recursive: true });
+
+// Netzwerk grundsätzlich verbieten: die App muss rein lokal rechnen.
+globalThis.fetch = () => {
+  throw new Error('Netzwerkzugriff ist im Test nicht erlaubt');
+};
+
+async function bundle(entry, outfile, external = []) {
+  const outfilePath = resolve(cacheDir, outfile);
+  await build({
+    entryPoints: [resolve(root, entry)],
+    outfile: outfilePath,
+    bundle: true,
+    format: 'esm',
+    platform: 'neutral',
+    target: 'es2020',
+    jsx: 'automatic',
+    logLevel: 'silent',
+    external,
+  });
+  return outfilePath;
+}
+
+let checks = 0;
+let fails = 0;
+const check = (name, cond, extra = '') => {
+  checks++;
+  if (cond) {
+    console.log('  ok   ' + name);
+  } else {
+    fails++;
+    console.log('  FAIL ' + name + (extra ? ' -> ' + extra : ''));
+  }
+};
+
+// ---------------------------------------------------------------- Logik-Test
+console.log('\nLogik-Test (src/teamData.ts, src/assistant.ts)');
+
+const teamData = await import(await bundle('src/teamData.ts', 'teamdata.mjs'));
+const assistant = await import(await bundle('src/assistant.ts', 'assistant.mjs'));
+const data = await import(await bundle('src/data.ts', 'data.mjs'));
+
+const { TEAM_LIST, TEAM_OPTIONS, DEFAULT_TEAM_KEY, buildTeamProfile, teamStatusReport, SNAPSHOT_INFO } = teamData;
+
+check('11 Mannschaften im Snapshot', TEAM_LIST.length === 11, String(TEAM_LIST.length));
+check(
+  'Auswahlliste enthält Herren 1 … Jugend 15 III',
+  ['Herren 1', 'Herren 6', 'Damen 1', 'Damen 2', 'Jugend 15', 'Jugend 15 III'].every((n) =>
+    TEAM_OPTIONS.some((o) => o.label.includes(n))
+  )
+);
+check('Default-Team ist Herren 1', DEFAULT_TEAM_KEY === 'h1', DEFAULT_TEAM_KEY);
+
+const H1 = buildTeamProfile('h1');
+const H1_ROW = H1.standings.find((t) => t.isDjk);
+check('Herren 1: Platz 2', H1_ROW && H1_ROW.rank === 2, String(H1_ROW?.rank));
+check('Herren 1: 14:4 Punkte', H1_ROW && H1_ROW.ptsPlus === 14 && H1_ROW.ptsMinus === 4);
+check('Herren 1: Liga Verbandsklasse Nord', H1.info.league.includes('Verbandsklasse Nord'), H1.info.league);
+check('Herren 1: eine gespielte Begegnung (10:0)', H1.gameLog.length === 1 && H1.gameLog[0].mf === 10 && H1.gameLog[0].ma === 0);
+check('Herren 1: Kontakt hinterlegt', H1.info.contact === 'Robert Hackmann', H1.info.contact);
+
+const H5 = buildTeamProfile('h5');
+check('Herren 5: zwei Begegnungen (6:4 Auswärtssieg, 3:7 Heimniederlage)', H5.gameLog.length === 2 && H5.gameLog[0].result === 'S' && H5.gameLog[1].result === 'N');
+check('Herren 5: Form S N', H5.standings.find((r) => r.isDjk).form.join('') === 'SN');
+
+const D2 = buildTeamProfile('d2');
+check('Damen 2: Platz 1 mit 14:0', D2.standings.find((r) => r.isDjk).rank === 1 && D2.standings.find((r) => r.isDjk).ptsMinus === 0);
+
+const H2 = buildTeamProfile('h2');
+check('Herren 2: NA-Begegnung als 0:10-Niederlage gewertet', H2.gameLog.length === 1 && H2.gameLog[0].result === 'N' && H2.gameLog[0].mf === 0 && H2.gameLog[0].ma === 10);
+
+for (const t of TEAM_LIST) {
+  const p = buildTeamProfile(t.key);
+  const row = p.standings.find((s) => s.isDjk);
+  check(`${t.key}: Profil vollständig (kein undefined/NaN)`, !/undefined|NaN/.test(JSON.stringify(p.info)) && !!row);
+}
+
+const report = teamStatusReport(H1);
+check('Statusbericht: Platz 2', report.includes('Platz 2'));
+check('Statusbericht: 14:4 Punkte', report.includes('14:4 Punkten'));
+check('Statusbericht: letztes Ergebnis 10:0', report.includes('10:0'));
+check('Statusbericht: ohne Platzhalter', !/undefined|NaN|null/.test(report));
+
+const reportH3 = teamStatusReport(buildTeamProfile('h3'));
+check('Statusbericht h3: keine gespielten Begegnungen handled', reportH3.includes('Noch keine Begegnung'));
+
+const sources = assistant.buildStatusSources();
+check('Quellen: mindestens 3 https-Links', sources.length >= 3 && sources.every((s) => /^https:\/\//.test(s.uri)));
+
+const ask = (q, profile) => assistant.answerQuestion(q, profile ?? H1).text;
+check('Assistent: Begrüßung', /hallo/i.test(ask('Hallo!')));
+check('Assistent: Tabelle nennt Platz 2', ask('Wie steht die Mannschaft in der Tabelle?').includes('Platz 2'));
+check('Assistent: Ergebnisse 10:0', ask('Was waren die letzten Ergebnisse?').includes('10:0'));
+check('Assistent: Alle Mannschaften listet 11 Teams', ask('Welche Mannschaften gibt es?').split('•').length - 1 >= 11);
+check('Assistent: Hallen', ask('Wo wird trainiert?').includes('Vogelstang'));
+check('Assistent: ohne Platzhalter', !/undefined|NaN/.test(ask('Irgendwas?')));
+
+check('Verein: 3 Spiellokale', data.VENUES.length === 3);
+check('Verein: Trainingsplan vorhanden', data.TRAINING_SCHEDULE.length >= 3);
+check('Snapshot: Saison 2026/27', SNAPSHOT_INFO.season === '2026/27');
+
+// ---------------------------------------------------------------- UI-Test
+console.log('\nUI-Test (src/App.tsx in jsdom)');
+
+const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
+  url: 'http://localhost/',
+  pretendToBeVisual: true,
+});
+const { window } = dom;
+globalThis.window = window;
+globalThis.document = window.document;
+try {
+  Object.defineProperty(globalThis, 'navigator', { value: window.navigator, configurable: true });
+} catch {
+  /* Node 22: navigator ist read-only – dann ignorieren */
+}
+globalThis.HTMLElement = window.HTMLElement;
+globalThis.Element = window.Element;
+globalThis.Node = window.Node;
+globalThis.MouseEvent = window.MouseEvent;
+globalThis.Event = window.Event;
+window.matchMedia = window.matchMedia || (() => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
+window.HTMLElement.prototype.scrollIntoView = () => {};
+window.scrollTo = () => {};
+window.HTMLElement.prototype.getBoundingClientRect = () => ({
+  width: 900, height: 400, top: 0, left: 0, bottom: 400, right: 900, x: 0, y: 0, toJSON() {},
+});
+class ResizeObserverStub {
+  constructor(cb) { this.cb = cb; }
+  observe(el) { this.cb([{ target: el, contentRect: { width: 900, height: 400 } }], this); }
+  unobserve() {}
+  disconnect() {}
+}
+globalThis.ResizeObserver = ResizeObserverStub;
+window.ResizeObserver = ResizeObserverStub;
+// recharts/react-smooth benötigen rAF (in jsdom nicht vorhanden)
+globalThis.requestAnimationFrame = (cb) => setTimeout(() => cb(Date.now()), 0);
+globalThis.cancelAnimationFrame = (id) => clearTimeout(id);
+window.requestAnimationFrame = globalThis.requestAnimationFrame;
+window.cancelAnimationFrame = globalThis.cancelAnimationFrame;
+
+const React = (await import('react')).default;
+const { createRoot } = await import('react-dom/client');
+const { act } = await import('react-dom/test-utils');
+const { default: App } = await import(
+  await bundle('src/App.tsx', 'app.mjs', ['react', 'react-dom', 'react-dom/client', 'recharts', 'lucide-react'])
+);
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const text = () => document.body.textContent || '';
+const buttons = () => [...document.querySelectorAll('button')];
+const buttonByText = (needle) => buttons().find((b) => (b.textContent || '').includes(needle));
+const click = async (elOrText) => {
+  const el = typeof elOrText === 'string' ? buttonByText(elOrText) : elOrText;
+  if (!el) throw new Error('Element nicht gefunden: ' + elOrText);
+  await act(async () => { el.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); });
+  await act(async () => { await sleep(0); });
+};
+const setInput = async (input, value) => {
+  const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+  await act(async () => {
+    setter.call(input, value);
+    input.dispatchEvent(new window.Event('input', { bubbles: true }));
+  });
+};
+
+const container = document.getElementById('root');
+const rootNode = createRoot(container);
+await act(async () => { rootNode.render(React.createElement(App)); });
+await act(async () => { await sleep(20); });
+
+// A) Übersicht
+check('Übersicht: Vereinsname', text().includes('DJK Käfertal'));
+check('Übersicht: Herren 1 im Header', text().includes('Herren 1'));
+check('Übersicht: Platz 2', text().includes('Platz 2'));
+check('Übersicht: 14:4 Punkte', text().includes('14:4'));
+check('Übersicht: Power-Index-Karte', text().includes('Relative Spielstärke'));
+check('Übersicht: Spiellokale', text().includes('Sachsenstr. 101'));
+check('Übersicht: Trainingstag', text().includes('Donnerstag'));
+check(
+  'Übersicht: Mannschaftsauswahl mit 11 Optionen',
+  !!document.querySelector('#team-select') && document.querySelectorAll('#team-select option').length === 11,
+  String(document.querySelectorAll('#team-select option').length)
+);
+
+// B) Tabelle & Liga
+await click('Tabelle & Liga');
+check('Tabelle: Liga-Name', text().includes('Verbandsklasse Nord'));
+check('Tabelle: eigene Zeile mit DJK-Badge', text().includes('DJK'));
+check('Tabelle: 14:4 in Zeile', text().includes('14:4'));
+await click('Heim');
+check('Tabelle: Heim-Ansicht wechselt', text().includes('Verbandsklasse Nord'));
+await click('Gesamt');
+
+// C) Spielplan
+await click('Spielplan & Ergebnisse');
+check('Spielplan: Titel', text().includes('Spielplan & Ergebnisse'));
+check('Spielplan: Ergebnis 10:0 sichtbar', text().includes('10:0'));
+check('Spielplan: HEIM/AUSWÄRTS-Badge', text().includes('HEIM') || text().includes('AUSWÄRTS'));
+await click('Kommend');
+check('Spielplan: Filter kommend leer', text().includes('keine kommenden Termine') || text().includes('Keine kommenden Termine'));
+await click('Alle');
+
+// D) Statistiken & Analyse
+await click('Statistiken & Analyse');
+check('Analyse: Verlaufs-Chart', text().includes('Tabellenposition im Saisonverlauf'));
+check('Analyse: Power-Index-Chart', text().includes('Relative Spielstärke (Power-Index)'));
+check('Analyse: Spiel-für-Spiel', text().includes('Spiel-für-Spiel-Verlauf'));
+check('Analyse: Methodik-Hinweis', text().includes('Methodik'));
+
+// E) Verein & Assistent
+await click('Verein & Assistent');
+check('Status: Bericht initial', text().includes('Platz 2'));
+check('Status: Quellenliste', text().includes('Quellen'));
+check('Chat: Begrüßung', text().includes('ohne externe Dienste'));
+await click(buttons().find((b) => (b.textContent || '').includes('Neu berechnen')));
+await act(async () => { await sleep(450); });
+check('Status: Zeitstempel lokal berechnet', text().includes('lokal berechnet'));
+
+const chatInput = document.querySelector('input[placeholder*="Tabelle"]');
+await setInput(chatInput, 'Wie steht Herren 1 in der Tabelle?');
+await click(buttons().find((b) => b.getAttribute('aria-label') === 'Frage senden'));
+await act(async () => { await sleep(420); });
+check('Chat: Antwort nennt Platz 2', text().includes('Platz 2'));
+
+// F) Mannschaftswechsel
+const setSelect = async (select, value) => {
+  await act(async () => {
+    select.value = value;
+    select.dispatchEvent(new window.Event('change', { bubbles: true }));
+  });
+  await act(async () => { await sleep(30); });
+};
+const teamSelect = document.querySelector('#team-select');
+await setSelect(teamSelect, 'd2');
+check('Wechsel Damen 2: Header', text().includes('Damen 2'));
+check('Wechsel Damen 2: Platz 1', text().includes('Platz 1'));
+check('Wechsel Damen 2: 14:0', text().includes('14:0'));
+await click('Spielplan & Ergebnisse');
+check('Wechsel Damen 2: Ergebnis 9:1', text().includes('9:1'));
+
+await setSelect(teamSelect, 'h5');
+await click('Übersicht');
+check('Wechsel Herren 5: Platz 5', text().includes('Platz 5'));
+check('Wechsel Herren 5: 7:9', text().includes('7:9'));
+
+await setSelect(teamSelect, 'h1');
+check('Zurück zu Herren 1', text().includes('Herren 1') && text().includes('Platz 2'));
+
+// G) Dark Mode
+const themeButton = buttons().find((b) => (b.getAttribute('title') || '').includes('dunklen'));
+await click(themeButton);
+check('Dark Mode: Wrapper hat Klasse dark', container.firstElementChild.className.includes('dark'));
+
+await act(async () => { rootNode.unmount(); });
+
+// ---------------------------------------------------------------- Ergebnis
+console.log(
+  fails === 0
+    ? `\nALLE ${checks} PRÜFUNGEN OK (Logik + UI, ohne Netzwerk)`
+    : `\n${fails} von ${checks} PRÜFUNGEN FEHLGESCHLAGEN`
+);
+process.exit(fails === 0 ? 0 : 1);
