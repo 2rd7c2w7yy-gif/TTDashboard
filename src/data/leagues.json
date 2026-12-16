@@ -1,0 +1,184 @@
+{
+  "source": "click-TT BaTTV (ttbw.click-tt.de) – Verein DJK Käfertal/Vogelstang, VNr. 502 (club=6769)",
+  "fetchedAt": "2026-12-16T17:30:00.000Z",
+  "season": "2026/27",
+  "teams": [
+    { "key": "d1", "name": "Damen 1", "gameName": "DJK Käfertal/Vogelstang", "gender": "w", "ageGroup": "Erwachsene", "leagueId": "damen-vol-gr1", "leagueName": "Damen Verbandsoberliga Gr. 1", "district": "Verbandsoberliga Baden-Württemberg", "rank": 5, "ptsPlus": 8, "ptsMinus": 8, "hasTable": true },
+    { "key": "h1", "name": "Herren 1", "gameName": "DJK Käfertal/Vogelstang", "gender": "m", "ageGroup": "Erwachsene", "leagueId": "erw-vbkl-nord", "leagueName": "Erwachsene Verbandsklasse Nord", "district": "Verbandsspielklassen Baden", "rank": 2, "ptsPlus": 14, "ptsMinus": 4, "hasTable": true },
+    { "key": "h2", "name": "Herren 2", "gameName": "DJK Käfertal/Vogelstang II", "gender": "m", "ageGroup": "Erwachsene", "leagueId": "erw-bezirksliga-nord", "leagueName": "Erwachsene Bezirksliga Nord", "district": "Verbandsspielklassen Baden", "rank": 8, "ptsPlus": 10, "ptsMinus": 12, "hasTable": true },
+    { "key": "d2", "name": "Damen 2", "gameName": "DJK Käfertal/Vogelstang II", "gender": "w", "ageGroup": "Erwachsene", "leagueId": "damen-vbkl-nord", "leagueName": "Damen Verbandsklasse Nord", "district": "Verbandsspielklassen Baden", "rank": 1, "ptsPlus": 14, "ptsMinus": 0, "hasTable": true },
+    { "key": "h3", "name": "Herren 3", "gameName": "DJK Käfertal/Vogelstang III", "gender": "m", "ageGroup": "Erwachsene", "leagueId": "erw-kreisliga-2", "leagueName": "Erwachsene Kreisliga 2", "district": "Bezirk Rhein-Neckar", "rank": 1, "ptsPlus": 17, "ptsMinus": 3, "hasTable": true },
+    { "key": "h4", "name": "Herren 4", "gameName": "DJK Käfertal/Vogelstang IV", "gender": "m", "ageGroup": "Erwachsene", "leagueId": "erw-kreisklasse-a-1", "leagueName": "Erwachsene Kreisklasse A Staffel 1", "district": "Bezirk Rhein-Neckar", "rank": 1, "ptsPlus": 14, "ptsMinus": 0, "hasTable": true },
+    { "key": "h5", "name": "Herren 5", "gameName": "DJK Käfertal/Vogelstang V", "gender": "m", "ageGroup": "Erwachsene", "leagueId": "erw-kreisklasse-b-1", "leagueName": "Erwachsene Kreisklasse B 1", "district": "Bezirk Rhein-Neckar", "rank": 5, "ptsPlus": 7, "ptsMinus": 9, "hasTable": true },
+    { "key": "h6", "name": "Herren 6", "gameName": "DJK Käfertal/Vogelstang VI", "gender": "m", "ageGroup": "Erwachsene", "leagueId": "erw-kreisklasse-c-1", "leagueName": "Erwachsene Kreisklasse C 1", "district": "Bezirk Rhein-Neckar", "rank": 4, "ptsPlus": 12, "ptsMinus": 6, "hasTable": true },
+    { "key": "j15", "name": "Jugend 15", "gameName": "DJK Käfertal/Vogelstang", "gender": "m", "ageGroup": "U15", "leagueId": "ju15-kreisliga", "leagueName": "Kreisliga Jugend 15", "district": "Bezirk Rhein-Neckar", "rank": 4, "ptsPlus": 11, "ptsMinus": 7, "hasTable": true },
+    { "key": "j15b", "name": "Jugend 15 II", "gameName": "DJK Käfertal/Vogelstang II", "gender": "m", "ageGroup": "U15", "leagueId": "ju15-kreisklasse-a", "leagueName": "Kreisklasse A Jugend 15", "district": "Bezirk Rhein-Neckar", "rank": 3, "ptsPlus": 7, "ptsMinus": 7, "hasTable": true },
+    { "key": "j15c", "name": "Jugend 15 III", "gameName": "DJK Käfertal/Vogelstang III", "gender": "m", "ageGroup": "U15", "leagueId": "ju15-kreisklasse-b1", "leagueName": "Kreisklasse B1 Jugend 15", "district": "Bezirk Rhein-Neckar", "rank": 7, "ptsPlus": 3, "ptsMinus": 11, "hasTable": true }
+  ],
+  "leagues": {
+    "damen-vol-gr1": {
+      "id": "damen-vol-gr1",
+      "name": "Damen Verbandsoberliga Gr. 1",
+      "shortName": "D VOL Gr. 1",
+      "district": "Verbandsoberliga Baden-Württemberg",
+      "round": "Verbandsoberliga Baden-Württemberg 2026/27",
+      "updated": "Stand 16.12.2026",
+      "partial": true,
+      "standings": [
+        { "rank": 5, "team": "DJK Käfertal/Vogelstang", "played": 8, "won": 4, "draw": 0, "lost": 4, "matchesFor": null, "matchesAgainst": null, "diff": null, "ptsPlus": 8, "ptsMinus": 8 }
+      ],
+      "games": [
+        { "id": "g-dol-1", "no": "", "date": "2026-12-13", "dateShort": "13.12.26", "weekday": "So", "time": "12:00", "home": "DJK Käfertal/Vogelstang", "guest": "TT Altdorf-Schmieheim (SG)", "matchesHome": 6, "matchesGuest": 8, "live": false, "venue": "DJK Sporthalle Vogelstang, Sachsenstr. 101, 68309 Mannheim", "reportId": "", "note": "" }
+      ]
+    },
+    "erw-vbkl-nord": {
+      "id": "erw-vbkl-nord",
+      "name": "Erwachsene Verbandsklasse Nord",
+      "shortName": "E Vb Kl Nord",
+      "district": "Verbandsspielklassen Baden",
+      "round": "Verbandsspielklassen Baden 2026/27",
+      "updated": "Stand 16.12.2026",
+      "partial": true,
+      "standings": [
+        { "rank": 2, "team": "DJK Käfertal/Vogelstang", "played": 9, "won": 7, "draw": 0, "lost": 2, "matchesFor": null, "matchesAgainst": null, "diff": null, "ptsPlus": 14, "ptsMinus": 4 }
+      ],
+      "games": [
+        { "id": "g-vbkl-1", "no": "", "date": "2026-12-12", "dateShort": "12.12.26", "weekday": "Sa", "time": "17:25", "home": "DJK Käfertal/Vogelstang", "guest": "FC Külsheim II", "matchesHome": 10, "matchesGuest": 0, "live": false, "venue": "DJK Sporthalle Vogelstang, Sachsenstr. 101, 68309 Mannheim", "reportId": "", "note": "verlegt" }
+      ]
+    },
+    "erw-bezirksliga-nord": {
+      "id": "erw-bezirksliga-nord",
+      "name": "Erwachsene Bezirksliga Nord",
+      "shortName": "E Bez Li Nord",
+      "district": "Verbandsspielklassen Baden",
+      "round": "Verbandsspielklassen Baden 2026/27",
+      "updated": "Stand 16.12.2026",
+      "partial": true,
+      "standings": [
+        { "rank": 8, "team": "DJK Käfertal/Vogelstang II", "played": 11, "won": 5, "draw": 0, "lost": 6, "matchesFor": null, "matchesAgainst": null, "diff": null, "ptsPlus": 10, "ptsMinus": 12 }
+      ],
+      "games": [
+        { "id": "g-bez-1", "no": "", "date": "2026-12-12", "dateShort": "12.12.26", "weekday": "Sa", "time": "20:00", "home": "TTG 1947 Walldorf", "guest": "DJK Käfertal/Vogelstang II", "matchesHome": 10, "matchesGuest": 0, "live": false, "venue": "Auswärts (TTG 1947 Walldorf)", "reportId": "", "note": "nicht angetreten ( Wertung 10:0 für Heimmannschaft)" }
+      ]
+    },
+    "damen-vbkl-nord": {
+      "id": "damen-vbkl-nord",
+      "name": "Damen Verbandsklasse Nord",
+      "shortName": "Da Vb Kl Nord",
+      "district": "Verbandsspielklassen Baden",
+      "round": "Verbandsspielklassen Baden 2026/27",
+      "updated": "Stand 16.12.2026",
+      "partial": true,
+      "standings": [
+        { "rank": 1, "team": "DJK Käfertal/Vogelstang II", "played": 7, "won": 7, "draw": 0, "lost": 0, "matchesFor": null, "matchesAgainst": null, "diff": null, "ptsPlus": 14, "ptsMinus": 0 }
+      ],
+      "games": [
+        { "id": "g-dvbkl-1", "no": "", "date": "2026-12-12", "dateShort": "12.12.26", "weekday": "Sa", "time": "13:30", "home": "DJK Käfertal/Vogelstang II", "guest": "1. TTC Ketsch III", "matchesHome": 9, "matchesGuest": 1, "live": false, "venue": "DJK Sporthalle Vogelstang, Sachsenstr. 101, 68309 Mannheim", "reportId": "", "note": "verlegt" }
+      ]
+    },
+    "erw-kreisliga-2": {
+      "id": "erw-kreisliga-2",
+      "name": "Erwachsene Kreisliga 2",
+      "shortName": "E Kr Li 2",
+      "district": "Bezirk Rhein-Neckar",
+      "round": "Spielklassen Bezirk Rhein-Neckar 2026/27",
+      "updated": "Stand 16.12.2026",
+      "partial": true,
+      "standings": [
+        { "rank": 1, "team": "DJK Käfertal/Vogelstang III", "played": 10, "won": 8, "draw": 0, "lost": 2, "matchesFor": null, "matchesAgainst": null, "diff": null, "ptsPlus": 17, "ptsMinus": 3 }
+      ],
+      "games": []
+    },
+    "erw-kreisklasse-a-1": {
+      "id": "erw-kreisklasse-a-1",
+      "name": "Erwachsene Kreisklasse A Staffel 1",
+      "shortName": "E Kr Kl A 1",
+      "district": "Bezirk Rhein-Neckar",
+      "round": "Spielklassen Bezirk Rhein-Neckar 2026/27",
+      "updated": "Stand 16.12.2026",
+      "partial": true,
+      "standings": [
+        { "rank": 1, "team": "DJK Käfertal/Vogelstang IV", "played": 7, "won": 7, "draw": 0, "lost": 0, "matchesFor": null, "matchesAgainst": null, "diff": null, "ptsPlus": 14, "ptsMinus": 0 }
+      ],
+      "games": [
+        { "id": "g-kka-1", "no": "", "date": "2026-12-11", "dateShort": "11.12.26", "weekday": "Fr", "time": "20:00", "home": "DJK Käfertal/Vogelstang IV", "guest": "TSG Lützelsachsen III", "matchesHome": 8, "matchesGuest": 2, "live": false, "venue": "DJK Sporthalle Vogelstang, Sachsenstr. 101, 68309 Mannheim", "reportId": "", "note": "" }
+      ]
+    },
+    "erw-kreisklasse-b-1": {
+      "id": "erw-kreisklasse-b-1",
+      "name": "Erwachsene Kreisklasse B 1",
+      "shortName": "E Kr Kl B 1",
+      "district": "Bezirk Rhein-Neckar",
+      "round": "Spielklassen Bezirk Rhein-Neckar 2026/27",
+      "updated": "Stand 16.12.2026",
+      "partial": true,
+      "standings": [
+        { "rank": 5, "team": "DJK Käfertal/Vogelstang V", "played": 8, "won": 3, "draw": 0, "lost": 5, "matchesFor": null, "matchesAgainst": null, "diff": null, "ptsPlus": 7, "ptsMinus": 9 }
+      ],
+      "games": [
+        { "id": "g-kkb-1", "no": "", "date": "2026-12-07", "dateShort": "07.12.26", "weekday": "Mo", "time": "19:00", "home": "TTC 1946 Weinheim VI", "guest": "DJK Käfertal/Vogelstang V", "matchesHome": 4, "matchesGuest": 6, "live": false, "venue": "Auswärts (TTC 1946 Weinheim VI)", "reportId": "", "note": "" },
+        { "id": "g-kkb-2", "no": "", "date": "2026-12-11", "dateShort": "11.12.26", "weekday": "Fr", "time": "20:00", "home": "DJK Käfertal/Vogelstang V", "guest": "SG-Großsachsen/Gorxheim V", "matchesHome": 3, "matchesGuest": 7, "live": false, "venue": "DJK Sporthalle Vogelstang, Sachsenstr. 101, 68309 Mannheim", "reportId": "", "note": "" }
+      ]
+    },
+    "erw-kreisklasse-c-1": {
+      "id": "erw-kreisklasse-c-1",
+      "name": "Erwachsene Kreisklasse C 1",
+      "shortName": "E Kr Kl C 1",
+      "district": "Bezirk Rhein-Neckar",
+      "round": "Spielklassen Bezirk Rhein-Neckar 2026/27",
+      "updated": "Stand 16.12.2026",
+      "partial": true,
+      "standings": [
+        { "rank": 4, "team": "DJK Käfertal/Vogelstang VI", "played": 9, "won": 6, "draw": 0, "lost": 3, "matchesFor": null, "matchesAgainst": null, "diff": null, "ptsPlus": 12, "ptsMinus": 6 }
+      ],
+      "games": [
+        { "id": "g-kkc-1", "no": "", "date": "2026-12-08", "dateShort": "08.12.26", "weekday": "Di", "time": "20:00", "home": "DJK Käfertal/Vogelstang VI", "guest": "DJK Wallstadt IX", "matchesHome": 10, "matchesGuest": 0, "live": false, "venue": "DJK Sporthalle Vogelstang, Sachsenstr. 101, 68309 Mannheim", "reportId": "", "note": "" }
+      ]
+    },
+    "ju15-kreisliga": {
+      "id": "ju15-kreisliga",
+      "name": "Kreisliga Jugend 15",
+      "shortName": "Ju 15 Kr Li",
+      "district": "Bezirk Rhein-Neckar",
+      "round": "Spielklassen Bezirk Rhein-Neckar 2026/27",
+      "updated": "Stand 16.12.2026",
+      "partial": true,
+      "standings": [
+        { "rank": 4, "team": "DJK Käfertal/Vogelstang", "played": 9, "won": 5, "draw": 0, "lost": 4, "matchesFor": null, "matchesAgainst": null, "diff": null, "ptsPlus": 11, "ptsMinus": 7 }
+      ],
+      "games": [
+        { "id": "g-ju15-1", "no": "", "date": "2026-12-12", "dateShort": "12.12.26", "weekday": "Sa", "time": "10:30", "home": "DJK Käfertal/Vogelstang", "guest": "TTJ Mannheim III", "matchesHome": 7, "matchesGuest": 3, "live": false, "venue": "DJK Sporthalle Vogelstang, Sachsenstr. 101, 68309 Mannheim", "reportId": "", "note": "" }
+      ]
+    },
+    "ju15-kreisklasse-a": {
+      "id": "ju15-kreisklasse-a",
+      "name": "Kreisklasse A Jugend 15",
+      "shortName": "Ju 15 Kr Kl A",
+      "district": "Bezirk Rhein-Neckar",
+      "round": "Spielklassen Bezirk Rhein-Neckar 2026/27",
+      "updated": "Stand 16.12.2026",
+      "partial": true,
+      "standings": [
+        { "rank": 3, "team": "DJK Käfertal/Vogelstang II", "played": 7, "won": 3, "draw": 0, "lost": 4, "matchesFor": null, "matchesAgainst": null, "diff": null, "ptsPlus": 7, "ptsMinus": 7 }
+      ],
+      "games": [
+        { "id": "g-ju15a-1", "no": "", "date": "2026-12-12", "dateShort": "12.12.26", "weekday": "Sa", "time": "10:30", "home": "DJK Käfertal/Vogelstang II", "guest": "TSV Am Viernheim II", "matchesHome": 7, "matchesGuest": 3, "live": false, "venue": "DJK Sporthalle Vogelstang, Sachsenstr. 101, 68309 Mannheim", "reportId": "", "note": "" }
+      ]
+    },
+    "ju15-kreisklasse-b1": {
+      "id": "ju15-kreisklasse-b1",
+      "name": "Kreisklasse B1 Jugend 15",
+      "shortName": "Ju 15 Kr Kl B1",
+      "district": "Bezirk Rhein-Neckar",
+      "round": "Spielklassen Bezirk Rhein-Neckar 2026/27",
+      "updated": "Stand 16.12.2026",
+      "partial": true,
+      "standings": [
+        { "rank": 7, "team": "DJK Käfertal/Vogelstang III", "played": 7, "won": 1, "draw": 0, "lost": 6, "matchesFor": null, "matchesAgainst": null, "diff": null, "ptsPlus": 3, "ptsMinus": 11 }
+      ],
+      "games": [
+        { "id": "g-ju15b-1", "no": "", "date": "2026-12-12", "dateShort": "12.12.26", "weekday": "Sa", "time": "10:00", "home": "TSV Neckarau III", "guest": "DJK Käfertal/Vogelstang III", "matchesHome": 6, "matchesGuest": 4, "live": false, "venue": "Auswärts (TSV Neckarau III)", "reportId": "", "note": "" }
+      ]
+    }
+  }
+}
