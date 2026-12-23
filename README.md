@@ -16,12 +16,12 @@ Tabelle, Spielplan, Ergebnisse und alle Analysen verfügbar sind.
 
 - Die App liest ausschließlich den Snapshot `src/data/leagues.json` – kein API-Key, kein
   Netzwerkzugriff zur Laufzeit. `npm run fetch:data` aktualisiert den Snapshot
-  (`scripts/fetch-teams.mjs`; Quelle: **battv.de**, Verein VNr. 502). click-TT wird vom
-  Verband abgeschaltet und wird nicht mehr abgefragt; Ergebnisse, Tabellen und Spielpläne
-  veröffentlicht der BaTTV auf battv.de (Sport, Bezirke, Vereine).
-- Der mitgelieferte Snapshot enthält pro Liga die eigene Tabellenzeile (Platz/Punkte laut Verband)
-  sowie die zuletzt gemeldeten Begegnungen – er ist daher als „partial“ markiert; die App weist
-  darauf hin und verlinkt die vollständigen Tabellen beim Verband.
+  (`scripts/fetch-teams.mjs`; Quelle: **battv.de** nuPortal-Daten, Verein VNr. 502).
+  click-TT wird vom Verband abgeschaltet und wird nicht mehr abgefragt. battv.de stellt die
+  Ligen, Tabellen und Spielpläne als maschinenlesbare JSON-Dateien bereit (nächtlicher
+  nuLiga-Abgleich unter `battv.de/fileadmin/nuportal/data/ligen.json` bzw. `ligen/<id>.json`).
+- Der Snapshot ist **vollständig**: pro Liga alle Tabellenzeilen (Platz, Punkte, Spiel-/Satzbilanz)
+  sowie der komplette Spielplan der Saison inkl. Hallen – vergangene Ergebnisse und kommende Termine.
 - `src/teamData.ts` rechnet daraus je Mannschaft Tabelle (inkl. Heim/Auswärts-Split, Form,
   Rangverlauf), Spiellog und Terminkarten.
 - `src/data.ts` enthält die kuratierten Zusatzdaten (Spiellokale, Trainingszeiten,

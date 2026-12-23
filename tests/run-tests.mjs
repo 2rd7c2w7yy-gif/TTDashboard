@@ -76,18 +76,18 @@ const H1_ROW = H1.standings.find((t) => t.isDjk);
 check('Herren 1: Platz 2', H1_ROW && H1_ROW.rank === 2, String(H1_ROW?.rank));
 check('Herren 1: 14:4 Punkte', H1_ROW && H1_ROW.ptsPlus === 14 && H1_ROW.ptsMinus === 4);
 check('Herren 1: Liga Verbandsklasse Nord', H1.info.league.includes('Verbandsklasse Nord'), H1.info.league);
-check('Herren 1: eine gespielte Begegnung (10:0)', H1.gameLog.length === 1 && H1.gameLog[0].mf === 10 && H1.gameLog[0].ma === 0);
+check('Herren 1: neun gespielte Begegnungen, letztes 10:0', H1.gameLog.length === 9 && H1.gameLog[8].mf === 10 && H1.gameLog[8].ma === 0);
 check('Herren 1: Kontakt hinterlegt', H1.info.contact === 'Robert Hackmann', H1.info.contact);
 
 const H5 = buildTeamProfile('h5');
-check('Herren 5: zwei Begegnungen (6:4 Auswärtssieg, 3:7 Heimniederlage)', H5.gameLog.length === 2 && H5.gameLog[0].result === 'S' && H5.gameLog[1].result === 'N');
-check('Herren 5: Form S N', H5.standings.find((r) => r.isDjk).form.join('') === 'SN');
+check('Herren 5: acht gespielte Begegnungen, letztes 3:7-Heimniederlage', H5.gameLog.length === 8 && H5.gameLog[7].result === 'N' && H5.gameLog[7].mf === 3 && H5.gameLog[7].ma === 7);
+check('Herren 5: Form N S U S N', H5.standings.find((r) => r.isDjk).form.join('') === 'NSUSN');
 
 const D2 = buildTeamProfile('d2');
 check('Damen 2: Platz 1 mit 14:0', D2.standings.find((r) => r.isDjk).rank === 1 && D2.standings.find((r) => r.isDjk).ptsMinus === 0);
 
 const H2 = buildTeamProfile('h2');
-check('Herren 2: NA-Begegnung als 0:10-Niederlage gewertet', H2.gameLog.length === 1 && H2.gameLog[0].result === 'N' && H2.gameLog[0].mf === 0 && H2.gameLog[0].ma === 10);
+check('Herren 2: elf gespielte Begegnungen, letztes 0:10 auswärts', H2.gameLog.length === 11 && H2.gameLog[10].result === 'N' && H2.gameLog[10].mf === 0 && H2.gameLog[10].ma === 10);
 
 for (const t of TEAM_LIST) {
   const p = buildTeamProfile(t.key);
@@ -102,7 +102,7 @@ check('Statusbericht: letztes Ergebnis 10:0', report.includes('10:0'));
 check('Statusbericht: ohne Platzhalter', !/undefined|NaN|null/.test(report));
 
 const reportH3 = teamStatusReport(buildTeamProfile('h3'));
-check('Statusbericht h3: keine gespielten Begegnungen handled', reportH3.includes('Noch keine Begegnung'));
+check('Statusbericht h3: Platz 1 mit 17:3 Punkten', reportH3.includes('Platz 1') && reportH3.includes('17:3 Punkten'));
 
 const sources = assistant.buildStatusSources();
 check('Quellen: mindestens 3 https-Links', sources.length >= 3 && sources.every((s) => /^https:\/\//.test(s.uri)));
@@ -218,7 +218,7 @@ check('Spielplan: Titel', text().includes('Spielplan & Ergebnisse'));
 check('Spielplan: Ergebnis 10:0 sichtbar', text().includes('10:0'));
 check('Spielplan: HEIM/AUSWÄRTS-Badge', text().includes('HEIM') || text().includes('AUSWÄRTS'));
 await click('Kommend');
-check('Spielplan: Filter kommend leer', text().includes('keine kommenden Termine') || text().includes('Keine kommenden Termine'));
+check('Spielplan: Filter kommend zeigt nächsten Termin (09.01.2027 vs Dossenheim)', text().includes('Dossenheim') && text().includes('09.01.2027'));
 await click('Alle');
 
 // D) Statistiken & Analyse
