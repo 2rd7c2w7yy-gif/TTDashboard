@@ -60,7 +60,7 @@ const teamData = await import(await bundle('src/teamData.ts', 'teamdata.mjs'));
 const assistant = await import(await bundle('src/assistant.ts', 'assistant.mjs'));
 const data = await import(await bundle('src/data.ts', 'data.mjs'));
 
-const { TEAM_LIST, TEAM_OPTIONS, DEFAULT_TEAM_KEY, buildTeamProfile, teamStatusReport, SNAPSHOT_INFO } = teamData;
+const { TEAM_LIST, TEAM_OPTIONS, DEFAULT_TEAM_KEY, buildTeamProfile, teamStatusReport, aggregateGameCloud, SNAPSHOT_INFO } = teamData;
 
 check('11 Mannschaften im Snapshot', TEAM_LIST.length === 11, String(TEAM_LIST.length));
 check(
@@ -91,6 +91,10 @@ check('H2H j15b: nächster Gegner TSV Am Viernheim II (auswärts)', J15B.h2h && 
 check('H2H j15b: Bilanz 1 S / 0 U / 0 N, Spiele 7:3', J15B.h2h && J15B.h2h.played === 1 && J15B.h2h.wins === 1 && J15B.h2h.losses === 0 && J15B.h2h.mf === 7 && J15B.h2h.ma === 3);
 check('H2H j15b: letztes Duell 7:3 Sieg', J15B.h2h?.lastMeeting?.score === '7:3' && J15B.h2h?.lastMeeting?.result === 'S');
 check('H2H j15b: Prognose konsistent (S:N = 10, winProb 5–95 %)', !!J15B.h2h && J15B.h2h.prediction.predictedOwn + J15B.h2h.prediction.predictedOpponent === 10 && J15B.h2h.prediction.winProb >= 0.05 && J15B.h2h.prediction.winProb <= 0.95);
+
+const cloud = aggregateGameCloud(J15B.gameLog);
+check('Wolke j15b: Punkt-Anzahlen summieren sich zu allen Spielen', cloud.reduce((a, p) => a + p.count, 0) === J15B.gameLog.length, String(cloud.reduce((a, p) => a + p.count, 0)));
+check('Wolke j15b: häufigste Kombination 4:6 mit 3 Spielen', cloud.some((p) => p.mf === 4 && p.ma === 6 && p.count === 3));
 
 const H2 = buildTeamProfile('h2');
 check('Herren 2: elf gespielte Begegnungen, letztes 0:10 auswärts', H2.gameLog.length === 11 && H2.gameLog[10].result === 'N' && H2.gameLog[10].mf === 0 && H2.gameLog[10].ma === 10);
