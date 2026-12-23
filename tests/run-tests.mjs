@@ -86,6 +86,12 @@ check('Herren 5: Form N S U S N', H5.standings.find((r) => r.isDjk).form.join(''
 const D2 = buildTeamProfile('d2');
 check('Damen 2: Platz 1 mit 14:0', D2.standings.find((r) => r.isDjk).rank === 1 && D2.standings.find((r) => r.isDjk).ptsMinus === 0);
 
+const J15B = buildTeamProfile('j15b');
+check('H2H j15b: nächster Gegner TSV Am Viernheim II (auswärts)', J15B.h2h && J15B.h2h.opponent === 'TSV Am Viernheim II' && J15B.h2h.isHome === false, J15B.h2h?.opponent);
+check('H2H j15b: Bilanz 1 S / 0 U / 0 N, Spiele 7:3', J15B.h2h && J15B.h2h.played === 1 && J15B.h2h.wins === 1 && J15B.h2h.losses === 0 && J15B.h2h.mf === 7 && J15B.h2h.ma === 3);
+check('H2H j15b: letztes Duell 7:3 Sieg', J15B.h2h?.lastMeeting?.score === '7:3' && J15B.h2h?.lastMeeting?.result === 'S');
+check('H2H j15b: Prognose konsistent (S:N = 10, winProb 5–95 %)', !!J15B.h2h && J15B.h2h.prediction.predictedOwn + J15B.h2h.prediction.predictedOpponent === 10 && J15B.h2h.prediction.winProb >= 0.05 && J15B.h2h.prediction.winProb <= 0.95);
+
 const H2 = buildTeamProfile('h2');
 check('Herren 2: elf gespielte Begegnungen, letztes 0:10 auswärts', H2.gameLog.length === 11 && H2.gameLog[10].result === 'N' && H2.gameLog[10].mf === 0 && H2.gameLog[10].ma === 10);
 
@@ -194,6 +200,7 @@ check('Übersicht: Vereinsname', text().includes('DJK Käfertal'));
 check('Übersicht: Jugend 15 II im Header', text().includes('Jugend 15 II'));
 check('Übersicht: Platz 3', text().includes('Platz 3'));
 check('Übersicht: 7:7 Punkte', text().includes('7:7'));
+check('Übersicht: H2H-Karte gegen nächsten Gegner', text().includes('Head-to-Head') && text().includes('TSV Am Viernheim II') && text().includes('Prognose'));
 check('Übersicht: Power-Index-Karte', text().includes('Relative Spielstärke'));
 check('Übersicht: Spiellokale', text().includes('Sachsenstr. 101'));
 check('Übersicht: Trainingstag', text().includes('Donnerstag'));

@@ -31,6 +31,7 @@ Tabelle, Spielplan, Ergebnisse und alle Analysen verfügbar sind.
 
 - Mannschafts-Auswahl für alle 11 DJK-Teams inkl. Snapshot-Zeitstempel
 - Übersicht: KPIs (Platz, Punkte, Power-Index, Ø Spiele), Countdown zum nächsten Spiel,
+  Head-to-Head-Bilanz gegen den nächsten Gegner inkl. Ergebnis-Prognose,
   Tabellen-/Verlaufs-Charts, Heim-/Auswärts-Bilanz, Liga-Vergleichsbalken
 - Statistiken & Analyse: Tabellenplatz-Verlauf mit Vergleichsgegner, Relative Spielstärke
   (Power-Index mit 50/50- oder 60/40-Gewichtung), Spiel-für-Spiel-Verlauf
