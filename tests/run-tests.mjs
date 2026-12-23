@@ -227,6 +227,12 @@ check('Analyse: Verlaufs-Chart', text().includes('Tabellenposition im Saisonverl
 check('Analyse: Power-Index-Chart', text().includes('Relative Spielstärke (Power-Index)'));
 check('Analyse: Spiel-für-Spiel', text().includes('Spiel-für-Spiel-Verlauf'));
 check('Analyse: Methodik-Hinweis', text().includes('Methodik'));
+check('Analyse: Liga-Benchmark entfernt', !text().includes('Liga-Benchmark'));
+
+// D2) Spieler
+await click('Spieler');
+check('Spieler: Titel', text().includes('Spielerstatistiken'));
+check('Spieler: Tabelle oder Empty-State', text().includes('Bilanzwert') || text().includes('Noch keine Spielerdaten'));
 
 // E) Verein & Assistent
 await click('Verein & Assistent');

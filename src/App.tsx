@@ -24,6 +24,7 @@ import {
   Gauge,
   LineChart as LineChartIcon,
   Users,
+  User,
   CircleDot,
 } from 'lucide-react';
 import {
@@ -38,9 +39,6 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
-  ScatterChart,
-  Scatter,
-  ZAxis,
   ReferenceLine,
   ReferenceArea,
   Cell,
@@ -421,18 +419,6 @@ export default function App() {
     return mapped.map((item, idx) => ({ ...item, displayRank: idx + 1 }));
   }, [standings, tableViewMode]);
 
-  // League Benchmark Data
-  const leagueBenchmarkData = useMemo(() => {
-    return standings.map((t) => ({
-      team: t.team,
-      avgFor: t.played && t.matchesFor !== null ? Number((t.matchesFor / t.played).toFixed(1)) : 0,
-      avgAgainst: t.played && t.matchesAgainst !== null ? Number((t.matchesAgainst / t.played).toFixed(1)) : 0,
-      ptsPlus: t.ptsPlus,
-      rank: t.rank,
-      isDjk: t.isDjk,
-    }));
-  }, [standings]);
-
   const filteredMatches = useMemo(() => {
     if (matchFilter === 'upcoming') return matches.filter((m) => m.status === 'upcoming');
     if (matchFilter === 'completed') return matches.filter((m) => m.status === 'completed');
@@ -520,6 +506,7 @@ export default function App() {
     { id: 'analytics', label: 'Statistiken & Analyse', icon: BarChart3 },
     { id: 'standings', label: 'Tabelle & Liga', icon: Trophy },
     { id: 'schedule', label: 'Spielplan & Ergebnisse', icon: Calendar },
+    { id: 'players', label: 'Spieler', icon: User },
     { id: 'club', label: 'Verein & Assistent', icon: Users },
   ];
 
@@ -679,19 +666,6 @@ export default function App() {
         <div className="text-[11px] text-slate-400 pt-0.5">
           Differenz: <strong className={g.diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}>{g.diff > 0 ? `+${g.diff}` : g.diff}</strong> • {g.venue}
         </div>
-      </div>
-    );
-  };
-
-  const CustomScatterTooltip = ({ active, payload }: any) => {
-    if (!active || !payload || !payload.length) return null;
-    const t = payload[0].payload;
-    return (
-      <div className="bg-slate-900/95 text-white p-3 rounded-xl border border-slate-700 shadow-xl text-xs space-y-1">
-        <div className="font-bold text-sm text-red-400">#{t.rank} {t.team}</div>
-        <div>Ø gewonnene Spiele: <strong className="text-emerald-400">{t.avgFor} / Begegnung</strong></div>
-        <div>Ø verlorene Spiele: <strong className="text-blue-300">{t.avgAgainst} / Begegnung</strong></div>
-        <div>Punkte: <strong>{t.ptsPlus} Pluspunkte</strong></div>
       </div>
     );
   };
@@ -1627,39 +1601,6 @@ export default function App() {
                 )}
               </div>
 
-              {/* LIGA-BENCHMARK SCATTER */}
-              <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
-                <h2 className="text-base sm:text-lg font-bold flex items-center gap-2 mb-1">
-                  <TrendingUp className="w-5 h-5 text-red-600" />
-                  Liga-Benchmark: gewonnene vs. verlorene Spiele
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-                  Ø Spiele pro Begegnung je Mannschaft – oben links = viele gewonnene, wenige verlorene Spiele. Nur Mannschaften mit Bilanz im Snapshot.
-                </p>
-                {leagueBenchmarkData.some((t) => t.avgFor > 0 || t.avgAgainst > 0) ? (
-                  <div className="h-80 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <ScatterChart margin={{ top: 10, right: 20, left: -10, bottom: 10 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={darkMode ? '#1e293b' : '#e2e8f0'} />
-                        <XAxis type="number" dataKey="avgFor" name="Ø gew. Spiele" domain={[0, 10]} tick={{ fontSize: 11, fill: darkMode ? '#94a3b8' : '#475569' }} label={{ value: 'Ø gewonnene Spiele / Begegnung', position: 'insideBottom', offset: -5, fontSize: 11, fill: darkMode ? '#94a3b8' : '#64748b' }} />
-                        <YAxis type="number" dataKey="avgAgainst" name="Ø verl. Spiele" domain={[0, 10]} tick={{ fontSize: 11, fill: darkMode ? '#94a3b8' : '#475569' }} label={{ value: 'Ø verlorene Spiele / Begegnung', angle: -90, position: 'insideLeft', fontSize: 11, fill: darkMode ? '#94a3b8' : '#64748b' }} />
-                        <ZAxis range={[80, 220]} />
-                        <Tooltip content={<CustomScatterTooltip />} />
-                        <ReferenceLine y={5} stroke={darkMode ? '#475569' : '#94a3b8'} strokeDasharray="4 4" />
-                        <ReferenceLine x={5} stroke={darkMode ? '#475569' : '#94a3b8'} strokeDasharray="4 4" />
-                        <Scatter data={leagueBenchmarkData} fill="#dc2626">
-                          {leagueBenchmarkData.map((t, idx) => (
-                            <Cell key={idx} fill={t.isDjk ? '#dc2626' : darkMode ? '#60a5fa' : '#2563eb'} />
-                          ))}
-                        </Scatter>
-                      </ScatterChart>
-                    </ResponsiveContainer>
-                  </div>
-                ) : (
-                  <p className="text-sm text-slate-500 dark:text-slate-400 py-12 text-center">Keine Spielbilanzen im Snapshot – nach `npm run fetch:data` erscheint der Benchmark.</p>
-                )}
-              </div>
-
             </div>
           )}
 
@@ -1825,6 +1766,83 @@ export default function App() {
                   </p>
                 )}
               </div>
+            </div>
+          )}
+
+          {/* TAB: SPIELERSTATISTIKEN */}
+          {activeTab === 'players' && (
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
+                    Spielerebene • {team.info.league}
+                  </span>
+                  <h2 className="text-lg sm:text-xl font-extrabold flex items-center gap-2 mt-0.5">
+                    <User className="w-5 h-5 text-red-600" />
+                    Spielerstatistiken – {team.info.name}
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Spieler-Rangliste der Liga (myTischtennis, Quelle im Snapshot) – nur DJK Käfertal/Vogelstang.
+                  </p>
+                </div>
+                {team.players.length > 0 && (
+                  <div className="flex gap-4 text-center">
+                    <div>
+                      <div className="text-xl font-extrabold tabular-nums">{team.players.length}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">Spieler</div>
+                    </div>
+                    <div>
+                      <div className="text-xl font-extrabold tabular-nums text-emerald-600">{team.players.reduce((a, p) => a + p.wins, 0)}:{team.players.reduce((a, p) => a + p.losses, 0)}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">S:N gesamt</div>
+                    </div>
+                    <div>
+                      <div className="text-xl font-extrabold tabular-nums text-blue-600">{Math.max(...team.players.map((p) => p.balance)).toFixed(3).replace('.', ',')}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">Bestwert</div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {team.players.length ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="text-left text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                        <th className="py-2 pr-3 font-bold">Rang</th>
+                        <th className="py-2 pr-3 font-bold">Name</th>
+                        <th className="py-2 px-2 text-center font-bold">Einsätze</th>
+                        <th className="py-2 px-2 text-center font-bold">Siege</th>
+                        <th className="py-2 px-2 text-center font-bold">Niederlagen</th>
+                        <th className="py-2 px-2 text-center font-bold">Bilanz</th>
+                        <th className="py-2 px-2 text-center hidden sm:table-cell font-bold">Siegesquote</th>
+                        <th className="py-2 pl-2 text-right font-bold">Bilanzwert</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {team.players.map((p) => {
+                        const games = p.wins + p.losses;
+                        const quote = games ? Math.round((p.wins / games) * 100) : 0;
+                        return (
+                          <tr key={p.name} className="border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                            <td className="py-2 pr-3 font-bold tabular-nums">{p.rank}</td>
+                            <td className="py-2 pr-3 font-semibold">{p.name}</td>
+                            <td className="py-2 px-2 text-center tabular-nums">{games}</td>
+                            <td className="py-2 px-2 text-center tabular-nums text-emerald-600 font-semibold">{p.wins}</td>
+                            <td className="py-2 px-2 text-center tabular-nums text-rose-600 dark:text-rose-400 font-semibold">{p.losses}</td>
+                            <td className="py-2 px-2 text-center tabular-nums">{p.wins}:{p.losses}</td>
+                            <td className="py-2 px-2 text-center hidden sm:table-cell tabular-nums">{quote} %</td>
+                            <td className="py-2 pl-2 text-right tabular-nums font-bold">{p.balance.toFixed(3).replace('.', ',')}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-sm text-slate-500 dark:text-slate-400 py-12 text-center">
+                  Noch keine Spielerdaten im Snapshot – `npm run fetch:data` lädt die Spieler-Ranglisten der Ligen von myTischtennis.
+                </p>
+              )}
             </div>
           )}
 

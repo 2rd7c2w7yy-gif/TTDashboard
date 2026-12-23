@@ -1,6 +1,6 @@
 {
-  "source": "battv.de nuPortal-Daten (fileadmin/nuportal/data) – nächtlicher nuLiga-Abgleich, Verein DJK Käfertal/Vogelstang, VNr. 502",
-  "fetchedAt": "2026-12-23T20:21:13.929Z",
+  "source": "battv.de nuPortal-Daten (fileadmin/nuportal/data, nächtlicher nuLiga-Abgleich) + Spieler-Ranglisten von myTischtennis.de – Verein DJK Käfertal/Vogelstang, VNr. 502",
+  "fetchedAt": "2026-12-23T21:30:58.448Z",
   "season": "2026/27",
   "teams": [
     {
@@ -1439,7 +1439,8 @@
           "reportId": "",
           "note": "Spieltag 2"
         }
-      ]
+      ],
+      "players": []
     },
     "erw-vbkl-nord": {
       "id": "erw-vbkl-nord",
@@ -3022,7 +3023,8 @@
           "reportId": "",
           "note": "Spieltag 2"
         }
-      ]
+      ],
+      "players": []
     },
     "erw-bezirksliga-nord": {
       "id": "erw-bezirksliga-nord",
@@ -5303,7 +5305,8 @@
           "reportId": "",
           "note": "Spieltag 2"
         }
-      ]
+      ],
+      "players": []
     },
     "damen-vbkl-nord": {
       "id": "damen-vbkl-nord",
@@ -6316,7 +6319,8 @@
           "reportId": "",
           "note": "Spieltag 2"
         }
-      ]
+      ],
+      "players": []
     },
     "erw-kreisliga-2": {
       "id": "erw-kreisliga-2",
@@ -8232,7 +8236,8 @@
           "reportId": "",
           "note": "Spieltag 2"
         }
-      ]
+      ],
+      "players": []
     },
     "erw-kreisklasse-a-1": {
       "id": "erw-kreisklasse-a-1",
@@ -9245,7 +9250,8 @@
           "reportId": "",
           "note": "Spieltag 2"
         }
-      ]
+      ],
+      "players": []
     },
     "erw-kreisklasse-b-1": {
       "id": "erw-kreisklasse-b-1",
@@ -10527,7 +10533,8 @@
           "reportId": "",
           "note": "Spieltag 2"
         }
-      ]
+      ],
+      "players": []
     },
     "erw-kreisklasse-c-1": {
       "id": "erw-kreisklasse-c-1",
@@ -12110,7 +12117,8 @@
           "reportId": "",
           "note": "Spieltag 2"
         }
-      ]
+      ],
+      "players": []
     },
     "ju15-kreisliga": {
       "id": "ju15-kreisliga",
@@ -13693,7 +13701,8 @@
           "reportId": "",
           "note": "Spieltag 2"
         }
-      ]
+      ],
+      "players": []
     },
     "ju15-kreisklasse-a": {
       "id": "ju15-kreisklasse-a",
@@ -14706,7 +14715,8 @@
           "reportId": "",
           "note": "Spieltag 2"
         }
-      ]
+      ],
+      "players": []
     },
     "ju15-kreisklasse-b1": {
       "id": "ju15-kreisklasse-b1",
@@ -15732,7 +15742,8 @@
           "reportId": "",
           "note": "Spieltag 2"
         }
-      ]
+      ],
+      "players": []
     }
   }
 }

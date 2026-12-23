@@ -33,7 +33,9 @@ Tabelle, Spielplan, Ergebnisse und alle Analysen verfügbar sind.
 - Übersicht: KPIs (Platz, Punkte, Power-Index, Ø Spiele), Countdown zum nächsten Spiel,
   Tabellen-/Verlaufs-Charts, Heim-/Auswärts-Bilanz, Liga-Vergleichsbalken
 - Statistiken & Analyse: Tabellenplatz-Verlauf mit Vergleichsgegner, Relative Spielstärke
-  (Power-Index mit 50/50- oder 60/40-Gewichtung), Spiel-für-Spiel-Verlauf, Liga-Benchmark
+  (Power-Index mit 50/50- oder 60/40-Gewichtung), Spiel-für-Spiel-Verlauf
+- Spieler: Spielerstatistiken auf Spielerebene (Rangliste, Einsätze, S/N-Bilanz, Bilanzwert)
+  aus den myTischtennis-Ranglisten der Liga – nur DJK-Spieler
 - Tabelle & Liga: Gesamt-/Heim-/Auswärts-Tabelle mit Formkurve
 - Spielplan & Ergebnisse inkl. Hallen und Google-Maps-Routen
 - Verein & Assistent: Statusbericht und Chat, vollständig lokal aus den Snapshot-Daten
