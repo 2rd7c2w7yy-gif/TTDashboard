@@ -39,6 +39,9 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
+  ScatterChart,
+  Scatter,
+  ZAxis,
   ReferenceLine,
   ReferenceArea,
   Cell,
@@ -665,6 +668,27 @@ export default function App() {
         </div>
         <div className="text-[11px] text-slate-400 pt-0.5">
           Differenz: <strong className={g.diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}>{g.diff > 0 ? `+${g.diff}` : g.diff}</strong> • {g.venue}
+        </div>
+      </div>
+    );
+  };
+
+  const CustomGameScatterTooltip = ({ active, payload }: any) => {
+    if (!active || !payload || !payload.length) return null;
+    const g = payload[0].payload;
+    return (
+      <div className="bg-slate-900/95 text-white p-3 rounded-xl border border-slate-700 shadow-xl text-xs space-y-1">
+        <div className="flex items-center justify-between gap-4 border-b border-slate-700 pb-1">
+          <span className="font-bold text-red-400">{g.shortLabel} • {g.date}</span>
+          <span className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${g.result === 'S' ? 'bg-emerald-600' : g.result === 'U' ? 'bg-amber-600' : 'bg-rose-600'}`}>
+            {g.result === 'S' ? 'SIEG' : g.result === 'U' ? 'REMIS' : 'NIEDERLAGE'}
+          </span>
+        </div>
+        <div className="font-semibold text-sm">
+          {g.isHome ? `${team.info.name} vs. ${g.opponent}` : `${g.opponent} vs. ${team.info.name}`}
+        </div>
+        <div className="pt-0.5">
+          Eigene Punkte: <strong className="text-emerald-400">{g.mf}</strong> • Gegner-Punkte: <strong className="text-rose-400">{g.ma}</strong>
         </div>
       </div>
     );
@@ -1663,6 +1687,48 @@ export default function App() {
                 ) : (
                   <p className="text-sm text-slate-500 dark:text-slate-400 py-12 text-center">Noch keine Begegnungen gespielt.</p>
                 )}
+              </div>
+
+              {/* WOLKEN-DIAGRAMM: eigene vs. Gegner-Punkte je Spiel */}
+              <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
+                      Spielerebene • {team.info.league}
+                    </span>
+                    <h2 className="text-base sm:text-lg font-extrabold flex items-center gap-2 mt-0.5">
+                      <CircleDot className="w-5 h-5 text-red-600" />
+                      Wolken-Diagramm: eigene vs. Gegner-Punkte
+                    </h2>
+                  </div>
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-200 self-start">
+                    {gameLog.length} Spiele
+                  </span>
+                </div>
+                {gameLog.length ? (
+                  <div className="h-80 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <ScatterChart margin={{ top: 10, right: 20, left: -10, bottom: 10 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={darkMode ? '#1e293b' : '#e2e8f0'} />
+                        <XAxis type="number" dataKey="mf" name="Eigene Punkte" domain={[0, 10]} tick={{ fontSize: 11, fill: darkMode ? '#94a3b8' : '#475569' }} label={{ value: 'Eigene Punkte (gewonnene Einzel)', position: 'insideBottom', offset: -5, fontSize: 11, fill: darkMode ? '#94a3b8' : '#64748b' }} />
+                        <YAxis type="number" dataKey="ma" name="Gegner-Punkte" domain={[0, 10]} tick={{ fontSize: 11, fill: darkMode ? '#94a3b8' : '#475569' }} label={{ value: 'Gegner-Punkte (verlorene Einzel)', angle: -90, position: 'insideLeft', fontSize: 11, fill: darkMode ? '#94a3b8' : '#64748b' }} />
+                        <ZAxis range={[90, 90]} />
+                        <Tooltip content={<CustomGameScatterTooltip />} />
+                        <ReferenceLine segment={[{ x: 0, y: 0 }, { x: 10, y: 10 }]} stroke={darkMode ? '#64748b' : '#94a3b8'} strokeDasharray="4 4" label={{ value: 'Remis-Linie', position: 'top', fontSize: 10, fill: darkMode ? '#94a3b8' : '#64748b' }} />
+                        <Scatter data={gameLog}>
+                          {gameLog.map((g, idx) => (
+                            <Cell key={idx} fill={g.result === 'S' ? '#059669' : g.result === 'U' ? '#d97706' : '#e11d48'} />
+                          ))}
+                        </Scatter>
+                      </ScatterChart>
+                    </ResponsiveContainer>
+                  </div>
+                ) : (
+                  <p className="text-sm text-slate-500 dark:text-slate-400 py-12 text-center">Noch keine Begegnungen gespielt.</p>
+                )}
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-3">
+                  Jeder Punkt ist eine Begegnung: rechts oben = viele eigene Punkte, wenig Gegner-Punkte (sicherer Sieg), diagonal = Remis-Linie. Grün = Sieg, Amber = Remis, Rot = Niederlage.
+                </p>
               </div>
 
             </div>
