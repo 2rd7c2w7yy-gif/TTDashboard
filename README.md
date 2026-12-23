@@ -34,7 +34,8 @@ Tabelle, Spielplan, Ergebnisse und alle Analysen verfügbar sind.
   Head-to-Head-Bilanz gegen den nächsten Gegner inkl. Ergebnis-Prognose,
   Tabellen-/Verlaufs-Charts, Heim-/Auswärts-Bilanz, Liga-Vergleichsbalken
 - Statistiken & Analyse: Tabellenplatz-Verlauf mit Vergleichsgegner, Relative Spielstärke
-  (Power-Index mit 50/50- oder 60/40-Gewichtung), Spiel-für-Spiel-Verlauf
+  (Power-Index mit 50/50- oder 60/40-Gewichtung), Spiel-für-Spiel-Verlauf,
+  Wolken-Diagramm (jedes Spiel als Punkt: eigene vs. Gegner-Punkte, mit Remis-Linie)
 - Spieler: Platzhalter-Hinweis, dass aktuell keine Spielerdaten auf Spielerebene
   öffentlich verfügbar sind (battv.de veröffentlicht diese nicht maschinenlesbar)
 - Tabelle & Liga: Gesamt-/Heim-/Auswärts-Tabelle mit Formkurve

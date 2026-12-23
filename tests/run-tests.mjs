@@ -235,6 +235,7 @@ check('Analyse: Power-Index-Chart', text().includes('Relative Spielstärke (Powe
 check('Analyse: Spiel-für-Spiel', text().includes('Spiel-für-Spiel-Verlauf'));
 check('Analyse: Methodik-Hinweis', text().includes('Methodik'));
 check('Analyse: Liga-Benchmark entfernt', !text().includes('Liga-Benchmark'));
+check('Analyse: Wolken-Diagramm vorhanden', text().includes('Wolken-Diagramm') && text().includes('Eigene Punkte') && text().includes('Gegner-Punkte'));
 
 // D2) Spieler
 await click('Spieler');
