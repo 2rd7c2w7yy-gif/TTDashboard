@@ -34,8 +34,8 @@ Tabelle, Spielplan, Ergebnisse und alle Analysen verfügbar sind.
   Tabellen-/Verlaufs-Charts, Heim-/Auswärts-Bilanz, Liga-Vergleichsbalken
 - Statistiken & Analyse: Tabellenplatz-Verlauf mit Vergleichsgegner, Relative Spielstärke
   (Power-Index mit 50/50- oder 60/40-Gewichtung), Spiel-für-Spiel-Verlauf
-- Spieler: Spielerstatistiken auf Spielerebene (Rangliste, Einsätze, S/N-Bilanz, Bilanzwert)
-  aus den myTischtennis-Ranglisten der Liga – nur DJK-Spieler
+- Spieler: Platzhalter-Hinweis, dass aktuell keine Spielerdaten auf Spielerebene
+  öffentlich verfügbar sind (battv.de veröffentlicht diese nicht maschinenlesbar)
 - Tabelle & Liga: Gesamt-/Heim-/Auswärts-Tabelle mit Formkurve
 - Spielplan & Ergebnisse inkl. Hallen und Google-Maps-Routen
 - Verein & Assistent: Statusbericht und Chat, vollständig lokal aus den Snapshot-Daten

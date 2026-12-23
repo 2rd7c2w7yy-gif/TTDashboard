@@ -69,7 +69,7 @@ check(
     TEAM_OPTIONS.some((o) => o.label.includes(n))
   )
 );
-check('Default-Team ist Herren 1', DEFAULT_TEAM_KEY === 'h1', DEFAULT_TEAM_KEY);
+check('Default-Team ist Jugend 15 II', DEFAULT_TEAM_KEY === 'j15b', DEFAULT_TEAM_KEY);
 
 const H1 = buildTeamProfile('h1');
 const H1_ROW = H1.standings.find((t) => t.isDjk);
@@ -191,9 +191,9 @@ await act(async () => { await sleep(20); });
 
 // A) Übersicht
 check('Übersicht: Vereinsname', text().includes('DJK Käfertal'));
-check('Übersicht: Herren 1 im Header', text().includes('Herren 1'));
-check('Übersicht: Platz 2', text().includes('Platz 2'));
-check('Übersicht: 14:4 Punkte', text().includes('14:4'));
+check('Übersicht: Jugend 15 II im Header', text().includes('Jugend 15 II'));
+check('Übersicht: Platz 3', text().includes('Platz 3'));
+check('Übersicht: 7:7 Punkte', text().includes('7:7'));
 check('Übersicht: Power-Index-Karte', text().includes('Relative Spielstärke'));
 check('Übersicht: Spiellokale', text().includes('Sachsenstr. 101'));
 check('Übersicht: Trainingstag', text().includes('Donnerstag'));
@@ -205,20 +205,20 @@ check(
 
 // B) Tabelle & Liga
 await click('Tabelle & Liga');
-check('Tabelle: Liga-Name', text().includes('Verbandsklasse Nord'));
+check('Tabelle: Liga-Name', text().includes('Kreisklasse A Jugend 15'));
 check('Tabelle: eigene Zeile mit DJK-Badge', text().includes('DJK'));
-check('Tabelle: 14:4 in Zeile', text().includes('14:4'));
+check('Tabelle: 7:7 in Zeile', text().includes('7:7'));
 await click('Heim');
-check('Tabelle: Heim-Ansicht wechselt', text().includes('Verbandsklasse Nord'));
+check('Tabelle: Heim-Ansicht wechselt', text().includes('Kreisklasse A Jugend 15'));
 await click('Gesamt');
 
 // C) Spielplan
 await click('Spielplan & Ergebnisse');
 check('Spielplan: Titel', text().includes('Spielplan & Ergebnisse'));
-check('Spielplan: Ergebnis 10:0 sichtbar', text().includes('10:0'));
+check('Spielplan: Ergebnis 9:1 sichtbar', text().includes('9:1'));
 check('Spielplan: HEIM/AUSWÄRTS-Badge', text().includes('HEIM') || text().includes('AUSWÄRTS'));
 await click('Kommend');
-check('Spielplan: Filter kommend zeigt nächsten Termin (09.01.2027 vs Dossenheim)', text().includes('Dossenheim') && text().includes('09.01.2027'));
+check('Spielplan: Filter kommend zeigt nächsten Termin (31.01.2027 bei TSV Am Viernheim)', text().includes('Am Viernheim') && text().includes('31.01.2027'));
 await click('Alle');
 
 // D) Statistiken & Analyse
@@ -232,11 +232,12 @@ check('Analyse: Liga-Benchmark entfernt', !text().includes('Liga-Benchmark'));
 // D2) Spieler
 await click('Spieler');
 check('Spieler: Titel', text().includes('Spielerstatistiken'));
-check('Spieler: Tabelle oder Empty-State', text().includes('Bilanzwert') || text().includes('Noch keine Spielerdaten'));
+check('Spieler: Platzhalter „keine Spielerdaten verfügbar“', text().includes('keine Spielerdaten öffentlich verfügbar'));
+check('Spieler: keine Tabelle/Grafik', !text().includes('Bilanzwert'));
 
 // E) Verein & Assistent
 await click('Verein & Assistent');
-check('Status: Bericht initial', text().includes('Platz 2'));
+check('Status: Bericht initial', text().includes('Platz 3'));
 check('Status: Quellenliste', text().includes('Quellen'));
 check('Chat: Begrüßung', text().includes('ohne externe Dienste'));
 await click(buttons().find((b) => (b.textContent || '').includes('Neu berechnen')));
@@ -247,7 +248,7 @@ const chatInput = document.querySelector('input[placeholder*="Tabelle"]');
 await setInput(chatInput, 'Wie steht Herren 1 in der Tabelle?');
 await click(buttons().find((b) => b.getAttribute('aria-label') === 'Frage senden'));
 await act(async () => { await sleep(420); });
-check('Chat: Antwort nennt Platz 2', text().includes('Platz 2'));
+check('Chat: Antwort nennt Platz 3', text().includes('Platz 3'));
 
 // F) Mannschaftswechsel
 const setSelect = async (select, value) => {
