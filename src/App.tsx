@@ -1021,6 +1021,70 @@ export default function App() {
                 </div>
               </div>
 
+              {/* HEAD-TO-HEAD gegen nächsten Gegner inkl. Prognose */}
+              {team.h2h && (
+                <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
+                    <div className="min-w-0">
+                      <span className="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
+                        Nächster Gegner • {team.h2h.dateStr}, {team.h2h.timeStr} • {team.h2h.isHome ? 'Heim' : 'Auswärts'}
+                      </span>
+                      <h2 className="text-lg sm:text-xl font-extrabold flex items-center gap-2 mt-0.5">
+                        <Swords className="w-5 h-5 text-red-600" />
+                        Head-to-Head: {team.h2h.opponent}
+                      </h2>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-2xl font-black tabular-nums text-slate-900 dark:text-white">
+                        {team.h2h.prediction.predictedOwn}:{team.h2h.prediction.predictedOpponent}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Prognose {Math.round(team.h2h.prediction.winProb * 100)} % Sieg-Wahrscheinlichkeit
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 p-4 text-center">
+                      <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1">Duell-Bilanz</div>
+                      {team.h2h.played ? (
+                        <>
+                          <div className="text-xl font-black tabular-nums">
+                            <span className="text-emerald-600">{team.h2h.wins}</span>:<span className="text-amber-500">{team.h2h.draws}</span>:<span className="text-rose-600 dark:text-rose-400">{team.h2h.losses}</span>
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                            S:U:N aus {team.h2h.played} Begegnung{team.h2h.played === 1 ? '' : 'en'} • Spiele {team.h2h.mf}:{team.h2h.ma}
+                          </div>
+                        </>
+                      ) : (
+                        <div className="text-sm text-slate-500 dark:text-slate-400">Noch kein Duell in dieser Saison</div>
+                      )}
+                    </div>
+                    <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 p-4 text-center">
+                      <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1">Letztes Duell</div>
+                      {team.h2h.lastMeeting ? (
+                        <>
+                          <div className="text-xl font-black tabular-nums text-slate-900 dark:text-white">{team.h2h.lastMeeting.score}</div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{team.h2h.lastMeeting.date}</div>
+                        </>
+                      ) : (
+                        <div className="text-sm text-slate-500 dark:text-slate-400">–</div>
+                      )}
+                    </div>
+                    <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 p-4">
+                      <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-2 text-center">Sieg-Wahrscheinlichkeit</div>
+                      <div className="h-3 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${team.h2h.prediction.winProb >= 0.5 ? 'bg-emerald-500' : 'bg-rose-500'}`}
+                          style={{ width: `${Math.round(team.h2h.prediction.winProb * 100)}%` }}
+                        />
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 text-center">{team.h2h.prediction.note}</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* DUAL TIME-SERIES PREVIEW */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">

@@ -158,6 +158,22 @@ export type MatchCard = {
   reportUrl?: string;
 };
 
+export type H2HInfo = {
+  opponent: string;
+  isHome: boolean;
+  dateStr: string;
+  timeStr: string;
+  venue: string;
+  played: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  mf: number;
+  ma: number;
+  lastMeeting: { date: string; score: string; result: 'S' | 'U' | 'N' } | null;
+  prediction: { winProb: number; predictedOwn: number; predictedOpponent: number; note: string };
+};
+
 export type TeamProfile = {
   key: string;
   shortName: string;
@@ -178,6 +194,7 @@ export type TeamProfile = {
   gameLog: GameLogEntry[];
   matches: MatchCard[];
   players: RawPlayer[];
+  h2h: H2HInfo | null;
   updated: string | null;
   source: string;
 };
@@ -427,6 +444,50 @@ function buildProfile(team: RawTeam): TeamProfile {
     })
     .sort((a, b) => (b.isoDate ?? '').localeCompare(a.isoDate ?? ''));
 
+  // Head-to-Head gegen den nächsten Gegner inkl. Prognose
+  const nextUp = upcoming[0] ?? null;
+  let h2h: H2HInfo | null = null;
+  if (nextUp) {
+    const opponent = nextUp.isHome ? nextUp.awayTeam : nextUp.homeTeam;
+    const ownRow = standings.find((s) => s.isDjk);
+    const oppRow = standings.find((s) => s.team === opponent);
+    const vs = gameLog.filter((g) => g.opponent === opponent);
+    const wins = vs.filter((g) => g.result === 'S').length;
+    const draws = vs.filter((g) => g.result === 'U').length;
+    const losses = vs.filter((g) => g.result === 'N').length;
+    const mf = vs.reduce((a, g) => a + g.mf, 0);
+    const ma = vs.reduce((a, g) => a + g.ma, 0);
+    const last = vs[vs.length - 1] ?? null;
+    const ownPpg = ownRow && ownRow.played ? ownRow.ptsPlus / ownRow.played : 1;
+    const oppPpg = oppRow && oppRow.played ? oppRow.ptsPlus / oppRow.played : 1;
+    const formPts = (ownRow?.form ?? []).reduce((a, r) => a + pointsOfResult(r), 0);
+    const formAdj = ownRow?.form?.length ? formPts / (ownRow.form.length * 2) - 0.5 : 0;
+    const homeBonus = nextUp.isHome ? 0.2 : -0.2;
+    const z = (ownPpg - oppPpg) * 0.8 + homeBonus + formAdj;
+    const winProb = Math.min(0.95, Math.max(0.05, 1 / (1 + Math.exp(-z))));
+    const predictedOwn = Math.max(0, Math.min(10, Math.round(10 * winProb)));
+    h2h = {
+      opponent,
+      isHome: nextUp.isHome,
+      dateStr: nextUp.dateStr,
+      timeStr: nextUp.timeStr,
+      venue: nextUp.venue,
+      played: vs.length,
+      wins,
+      draws,
+      losses,
+      mf,
+      ma,
+      lastMeeting: last ? { date: last.date, score: `${last.mf}:${last.ma}`, result: last.result } : null,
+      prediction: {
+        winProb,
+        predictedOwn,
+        predictedOpponent: 10 - predictedOwn,
+        note: 'Heuristik aus Punkteschnitt, Form (letzte 5) und Heimvorteil',
+      },
+    };
+  }
+
   return {
     key: team.key,
     shortName: team.name,
@@ -447,6 +508,7 @@ function buildProfile(team: RawTeam): TeamProfile {
     gameLog,
     matches: [...upcoming, ...completed],
     players: (league.players ?? []).filter((p) => p.team === ownSide || p.team.startsWith('DJK Käfertal')),
+    h2h,
     updated: league.updated,
     source: snapshot.source,
   };
