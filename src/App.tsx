@@ -680,8 +680,8 @@ export default function App() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
 
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3.5 min-w-0 flex-1">
                   <div className="relative flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-blue-900 to-slate-900 border-2 border-red-600 flex items-center justify-center shadow-md">
                     <CircleDot className="w-6 h-6 text-red-500" />
                     <span className="absolute -bottom-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md shadow">
@@ -689,8 +689,8 @@ export default function App() {
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                      <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
                         {team.info.name} · Tischtennis
                       </h1>
 
@@ -704,7 +704,7 @@ export default function App() {
                           value={teamKey}
                           onChange={(e) => setTeamKey(e.target.value)}
                           title={team.info.league}
-                          className="appearance-none text-xs font-semibold rounded-full bg-red-100 text-red-800 dark:bg-red-950/80 dark:text-red-300 border border-red-200 dark:border-red-800/60 pl-2.5 pr-6 py-0.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500"
+                          className="appearance-none max-w-full text-xs font-semibold rounded-full bg-red-100 text-red-800 dark:bg-red-950/80 dark:text-red-300 border border-red-200 dark:border-red-800/60 pl-2.5 pr-6 py-0.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500"
                         >
                           {TEAM_OPTIONS.map((o) => (
                             <option key={o.key} value={o.key} className="text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900">
@@ -1772,77 +1772,22 @@ export default function App() {
           {/* TAB: SPIELERSTATISTIKEN */}
           {activeTab === 'players' && (
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
-                    Spielerebene • {team.info.league}
-                  </span>
-                  <h2 className="text-lg sm:text-xl font-extrabold flex items-center gap-2 mt-0.5">
-                    <User className="w-5 h-5 text-red-600" />
-                    Spielerstatistiken – {team.info.name}
-                  </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Spieler-Rangliste der Liga (myTischtennis, Quelle im Snapshot) – nur DJK Käfertal/Vogelstang.
-                  </p>
-                </div>
-                {team.players.length > 0 && (
-                  <div className="flex gap-4 text-center">
-                    <div>
-                      <div className="text-xl font-extrabold tabular-nums">{team.players.length}</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">Spieler</div>
-                    </div>
-                    <div>
-                      <div className="text-xl font-extrabold tabular-nums text-emerald-600">{team.players.reduce((a, p) => a + p.wins, 0)}:{team.players.reduce((a, p) => a + p.losses, 0)}</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">S:N gesamt</div>
-                    </div>
-                    <div>
-                      <div className="text-xl font-extrabold tabular-nums text-blue-600">{Math.max(...team.players.map((p) => p.balance)).toFixed(3).replace('.', ',')}</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">Bestwert</div>
-                    </div>
-                  </div>
-                )}
+              <div className="pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
+                <span className="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
+                  Spielerebene • {team.info.league}
+                </span>
+                <h2 className="text-lg sm:text-xl font-extrabold flex items-center gap-2 mt-0.5">
+                  <User className="w-5 h-5 text-red-600" />
+                  Spielerstatistiken – {team.info.name}
+                </h2>
               </div>
-
-              {team.players.length ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="text-left text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-200 dark:border-slate-800">
-                        <th className="py-2 pr-3 font-bold">Rang</th>
-                        <th className="py-2 pr-3 font-bold">Name</th>
-                        <th className="py-2 px-2 text-center font-bold">Einsätze</th>
-                        <th className="py-2 px-2 text-center font-bold">Siege</th>
-                        <th className="py-2 px-2 text-center font-bold">Niederlagen</th>
-                        <th className="py-2 px-2 text-center font-bold">Bilanz</th>
-                        <th className="py-2 px-2 text-center hidden sm:table-cell font-bold">Siegesquote</th>
-                        <th className="py-2 pl-2 text-right font-bold">Bilanzwert</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {team.players.map((p) => {
-                        const games = p.wins + p.losses;
-                        const quote = games ? Math.round((p.wins / games) * 100) : 0;
-                        return (
-                          <tr key={p.name} className="border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                            <td className="py-2 pr-3 font-bold tabular-nums">{p.rank}</td>
-                            <td className="py-2 pr-3 font-semibold">{p.name}</td>
-                            <td className="py-2 px-2 text-center tabular-nums">{games}</td>
-                            <td className="py-2 px-2 text-center tabular-nums text-emerald-600 font-semibold">{p.wins}</td>
-                            <td className="py-2 px-2 text-center tabular-nums text-rose-600 dark:text-rose-400 font-semibold">{p.losses}</td>
-                            <td className="py-2 px-2 text-center tabular-nums">{p.wins}:{p.losses}</td>
-                            <td className="py-2 px-2 text-center hidden sm:table-cell tabular-nums">{quote} %</td>
-                            <td className="py-2 pl-2 text-right tabular-nums font-bold">{p.balance.toFixed(3).replace('.', ',')}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <p className="text-sm text-slate-500 dark:text-slate-400 py-12 text-center">
-                  Noch keine Spielerdaten im Snapshot – `npm run fetch:data` lädt die Spieler-Ranglisten der Ligen von myTischtennis.
+              <div className="py-12 text-center">
+                <Info className="w-10 h-10 mx-auto mb-3 text-slate-300 dark:text-slate-600" />
+                <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                  Aktuell sind keine Spielerdaten öffentlich verfügbar. battv.de veröffentlicht
+                  Spielerstatistiken auf Spielerebene derzeit nicht maschinenlesbar.
                 </p>
-              )}
+              </div>
             </div>
           )}
 

@@ -102,7 +102,7 @@ export const TEAM_OPTIONS = TEAM_LIST.map((t) => ({
   label: t.ageGroup === 'U15' ? `${t.name} (U15)` : t.name,
 }));
 
-export const DEFAULT_TEAM_KEY = TEAM_LIST.some((t) => t.key === 'h1') ? 'h1' : TEAM_LIST[0]?.key ?? 'h1';
+export const DEFAULT_TEAM_KEY = TEAM_LIST.some((t) => t.key === 'j15b') ? 'j15b' : TEAM_LIST[0]?.key ?? 'j15b';
 
 export type StandingRow = {
   rank: number;
