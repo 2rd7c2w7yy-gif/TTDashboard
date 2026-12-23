@@ -13,6 +13,11 @@
  *
  * Der Snapshot enthält damit ALLE Tabellenzeilen und ALLE Begegnungen der
  * Saison (nicht mehr nur die eigene Zeile / die letzten 7 Tage).
+ *
+ * Spielerstatistiken (Ranglisten auf Spielerebene) kommen von myTischtennis
+ * (DTTB-Portal, das battv.de selbst für TTR & Spielerprofile verlinkt):
+ *   - https://www.mytischtennis.de/click-tt/BaTTV/26--27/ligen/<liga>/gruppe/<id>/gruppen-ranglisten/spieler/gesamt
+ * Ist myTischtennis nicht erreichbar, wird die Liga ohne Spielerliste geschrieben.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -24,6 +29,7 @@ const outFile = resolve(root, 'src/data/leagues.json');
 
 const CLUB_NR = '502'; // DJK Käfertal/Vogelstang
 const BASE = 'https://www.battv.de/fileadmin/nuportal/data';
+const MYTT = 'https://www.mytischtennis.de/click-tt/BaTTV/26--27';
 const SEASON = '2026/27';
 
 // Unsere 11 Mannschaften: nuPortal-Gruppen-ID -> Team-Metadaten.
@@ -50,6 +56,58 @@ async function fetchJson(url) {
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} für ${url}`);
   return res.json();
+}
+
+async function fetchText(url) {
+  const res = await fetch(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      Accept: 'text/html,application/xhtml+xml',
+    },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} für ${url}`);
+  return res.text();
+}
+
+const slugify = (s) => String(s ?? '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+
+/** Map groupId -> myTischtennis-Liga-Slug aus der Ligen-Indexseite. */
+async function myttSlugMap() {
+  try {
+    const html = await fetchText(`${MYTT}/ligen`);
+    const map = {};
+    const re = /ligen\/([^"'/]+)\/gruppe\/(\d+)/g;
+    let m;
+    while ((m = re.exec(html)) !== null) map[m[2]] = m[1];
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+/** Parst die Spieler-Rangliste (Top/Rang/Name/Mannschaft/Gesamt/Bilanzwert). */
+function parseRangliste(html) {
+  const txt = html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, '|')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&auml;/g, 'ä').replace(/&ouml;/g, 'ö').replace(/&uuml;/g, 'ü').replace(/&szlig;/g, 'ß')
+    .replace(/\|+/g, '|')
+    .replace(/\s+/g, ' ');
+  const parts = txt.split(/[|;]/).map((s) => s.trim()).filter(Boolean);
+  const rows = [];
+  let cur = null;
+  for (const c of parts) {
+    let m;
+    if ((m = c.match(/^Rang:\s*([0-9.]+)$/i))) { cur = { rank: m[1] }; rows.push(cur); }
+    else if (cur && (m = c.match(/^Name:\s*(.+)$/i))) cur.name = m[1].trim();
+    else if (cur && (m = c.match(/^Mannschaft:\s*(.+)$/i))) cur.team = m[1].trim();
+    else if (cur && (m = c.match(/^Gesamt:\s*(\d+)\s*:\s*(\d+)$/i))) { cur.wins = Number(m[1]); cur.losses = Number(m[2]); }
+    else if (cur && (m = c.match(/^Bilanzwert:\s*([0-9.,]+)$/i))) cur.balance = Number(m[1].replace(',', '.'));
+  }
+  return rows.filter((r) => r.name && r.team && r.wins !== undefined && r.balance !== undefined);
 }
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -100,6 +158,8 @@ async function main() {
   console.log('Lade Ligen-Übersicht von battv.de ...');
   const index = await fetchJson(`${BASE}/ligen.json`);
   console.log(`  ${Object.keys(index.groups).length} Gruppen, Stand ${index.stand}`);
+  const myttSlugs = await myttSlugMap();
+  console.log(`  myTischtennis: ${Object.keys(myttSlugs).length} Liga-Slugs gefunden`);
 
   const teams = [];
   const leagues = {};
@@ -156,6 +216,17 @@ async function main() {
         };
       });
 
+    let players = [];
+    try {
+      const slug = myttSlugs[t.group] ?? slugify(group.nick ?? group.name);
+      const html = await fetchText(`${MYTT}/ligen/${slug}/gruppe/${t.group}/gruppen-ranglisten/spieler/gesamt`);
+      players = parseRangliste(html).filter((p) => /Käfertal/i.test(p.team));
+      console.log(`  ${group.name}: ${players.length} DJK-Spieler in der Rangliste`);
+      await sleep(600);
+    } catch (e) {
+      console.warn(`  ${group.name}: Spieler-Rangliste nicht abrufbar (${e.message}) – Spielerliste bleibt leer`);
+    }
+
     const stand = detail.stand ?? index.stand;
     leagues[t.leagueId] = {
       id: t.leagueId,
@@ -179,6 +250,7 @@ async function main() {
         ptsMinus: r.p?.[1] ?? 0,
       })),
       games,
+      players,
     };
     console.log(`  ${group.name}: ${detail.table?.length ?? 0} Tabellenzeilen, ${games.length} Begegnungen`);
   }
@@ -188,7 +260,7 @@ async function main() {
     outFile,
     JSON.stringify(
       {
-        source: 'battv.de nuPortal-Daten (fileadmin/nuportal/data) – nächtlicher nuLiga-Abgleich, Verein DJK Käfertal/Vogelstang, VNr. 502',
+        source: 'battv.de nuPortal-Daten (fileadmin/nuportal/data, nächtlicher nuLiga-Abgleich) + Spieler-Ranglisten von myTischtennis.de – Verein DJK Käfertal/Vogelstang, VNr. 502',
         fetchedAt: new Date().toISOString(),
         season: SEASON,
         teams,

@@ -40,6 +40,15 @@ type RawGame = {
   note?: string;
 };
 
+export type RawPlayer = {
+  rank: string;
+  name: string;
+  team: string;
+  wins: number;
+  losses: number;
+  balance: number;
+};
+
 type RawLeague = {
   id: string;
   name: string | null;
@@ -50,6 +59,7 @@ type RawLeague = {
   partial?: boolean;
   standings: RawStanding[];
   games: RawGame[];
+  players?: RawPlayer[];
   error?: string;
 };
 
@@ -167,6 +177,7 @@ export type TeamProfile = {
   standings: StandingRow[];
   gameLog: GameLogEntry[];
   matches: MatchCard[];
+  players: RawPlayer[];
   updated: string | null;
   source: string;
 };
@@ -435,6 +446,7 @@ function buildProfile(team: RawTeam): TeamProfile {
     standings,
     gameLog,
     matches: [...upcoming, ...completed],
+    players: (league.players ?? []).filter((p) => p.team === ownSide || p.team.startsWith('DJK Käfertal')),
     updated: league.updated,
     source: snapshot.source,
   };
