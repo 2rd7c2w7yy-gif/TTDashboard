@@ -55,6 +55,7 @@ import {
   buildTeamAnswer,
   teamStatusReport,
   formatFetchedAt,
+  aggregateGameCloud,
   SNAPSHOT_INFO,
 } from './teamData';
 import { buildStatusSources, answerQuestion } from './assistant';
@@ -189,6 +190,10 @@ export default function App() {
 
   const nextMatch = useMemo(() => matches.find((m) => m.status === 'upcoming') ?? null, [matches]);
   const nextMatchDayNo = gameLog.length + 1;
+
+  // Wolken-Daten: Punkte nach (eigene:gegnerische Punkte) aggregiert, Größe = Anzahl Spiele
+  const wolkenData = useMemo(() => aggregateGameCloud(gameLog), [gameLog]);
+  const maxCloudCount = Math.max(1, ...wolkenData.map((p) => p.count));
 
   const leagueSize = Math.max(standings.length, 2);
   const rankTicks = useMemo(() => Array.from({ length: leagueSize }, (_, i) => i + 1), [leagueSize]);
@@ -685,11 +690,16 @@ export default function App() {
           </span>
         </div>
         <div className="font-semibold text-sm">
-          {g.isHome ? `${team.info.name} vs. ${g.opponent}` : `${g.opponent} vs. ${team.info.name}`}
+          {g.mf}:{g.ma} – <strong>{g.count} Spiel{g.count === 1 ? '' : 'e'}</strong> mit dieser Punkte-Kombination
         </div>
         <div className="pt-0.5">
           Eigene Punkte: <strong className="text-emerald-400">{g.mf}</strong> • Gegner-Punkte: <strong className="text-rose-400">{g.ma}</strong>
         </div>
+        {g.opponents?.length > 0 && (
+          <div className="text-[11px] text-slate-400 pt-0.5 truncate">
+            Gegner: {g.opponents.slice(0, 3).join(', ')}{g.opponents.length > 3 ? ` +${g.opponents.length - 3}` : ''} • zuletzt {g.lastDate}
+          </div>
+        )}
       </div>
     );
   };
@@ -1712,13 +1722,16 @@ export default function App() {
                         <CartesianGrid strokeDasharray="3 3" stroke={darkMode ? '#1e293b' : '#e2e8f0'} />
                         <XAxis type="number" dataKey="mf" name="Eigene Punkte" domain={[0, 10]} tick={{ fontSize: 11, fill: darkMode ? '#94a3b8' : '#475569' }} label={{ value: 'Eigene Punkte (gewonnene Einzel)', position: 'insideBottom', offset: -5, fontSize: 11, fill: darkMode ? '#94a3b8' : '#64748b' }} />
                         <YAxis type="number" dataKey="ma" name="Gegner-Punkte" domain={[0, 10]} tick={{ fontSize: 11, fill: darkMode ? '#94a3b8' : '#475569' }} label={{ value: 'Gegner-Punkte (verlorene Einzel)', angle: -90, position: 'insideLeft', fontSize: 11, fill: darkMode ? '#94a3b8' : '#64748b' }} />
-                        <ZAxis range={[90, 90]} />
+                        <ZAxis type="number" dataKey="count" name="Anzahl Spiele" range={[70, 70 + maxCloudCount * 45]} />
                         <Tooltip content={<CustomGameScatterTooltip />} />
                         <ReferenceLine segment={[{ x: 0, y: 0 }, { x: 10, y: 10 }]} stroke={darkMode ? '#64748b' : '#94a3b8'} strokeDasharray="4 4" label={{ value: 'Remis-Linie', position: 'top', fontSize: 10, fill: darkMode ? '#94a3b8' : '#64748b' }} />
-                        <Scatter data={gameLog}>
-                          {gameLog.map((g, idx) => (
-                            <Cell key={idx} fill={g.result === 'S' ? '#059669' : g.result === 'U' ? '#d97706' : '#e11d48'} />
-                          ))}
+                        <Scatter data={wolkenData}>
+                          {wolkenData.map((p, idx) => {
+                            const wins = p.results.filter((r) => r === 'S').length;
+                            const draws = p.results.filter((r) => r === 'U').length;
+                            const color = wins > p.count / 2 ? '#059669' : draws > 0 && wins + draws >= p.count / 2 ? '#d97706' : '#e11d48';
+                            return <Cell key={idx} fill={color} />;
+                          })}
                         </Scatter>
                       </ScatterChart>
                     </ResponsiveContainer>
@@ -1727,7 +1740,7 @@ export default function App() {
                   <p className="text-sm text-slate-500 dark:text-slate-400 py-12 text-center">Noch keine Begegnungen gespielt.</p>
                 )}
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-3">
-                  Jeder Punkt ist eine Begegnung: rechts oben = viele eigene Punkte, wenig Gegner-Punkte (sicherer Sieg), diagonal = Remis-Linie. Grün = Sieg, Amber = Remis, Rot = Niederlage.
+                  Jeder Punkt ist eine Punkte-Kombination: rechts oben = viele eigene, wenige Gegner-Punkte (sicherer Sieg), diagonal = Remis-Linie. Punktgröße = Anzahl Spiele mit dieser Kombination. Grün = überwiegend Siege, Amber = Remis, Rot = überwiegend Niederlagen.
                 </p>
               </div>
 

@@ -158,6 +158,30 @@ export type MatchCard = {
   reportUrl?: string;
 };
 
+export type GameCloudPoint = {
+  mf: number;
+  ma: number;
+  count: number;
+  results: Array<'S' | 'U' | 'N'>;
+  opponents: string[];
+  lastDate: string;
+};
+
+/** Gruppiert den Spiellog zu Wolken-Punkten: eine Koordinate (mf:ma) mit Anzahl. */
+export function aggregateGameCloud(gameLog: GameLogEntry[]): GameCloudPoint[] {
+  const map = new Map<string, GameCloudPoint>();
+  for (const g of gameLog) {
+    const key = `${g.mf}:${g.ma}`;
+    const p = map.get(key) ?? { mf: g.mf, ma: g.ma, count: 0, results: [], opponents: [], lastDate: g.date };
+    p.count += 1;
+    p.results.push(g.result);
+    if (!p.opponents.includes(g.opponent)) p.opponents.push(g.opponent);
+    if (g.date > p.lastDate) p.lastDate = g.date;
+    map.set(key, p);
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count || b.mf - a.mf || a.ma - b.ma);
+}
+
 export type H2HInfo = {
   opponent: string;
   isHome: boolean;
