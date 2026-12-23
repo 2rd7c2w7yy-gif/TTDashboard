@@ -1,5 +1,5 @@
 // Kuratierte Zusatzdaten zum Verein DJK Käfertal/Vogelstang (Tischtennis),
-// die click-TT nicht maschinenlesbar bzw. nur als Text liefert:
+// die battv.de nicht maschinenlesbar bzw. nur als Text liefert:
 // Spiellokale, Mannschaftskontakte und öffentliche Quellen.
 // Tabellen, Spielpläne und Ergebnisse kommen aus src/data/leagues.json (npm run fetch:data).
 
@@ -12,7 +12,7 @@ export const CLUB = {
   website: 'https://www.tischtennis-mannheim.de/',
 };
 
-// Offizielle Spiellokale des Vereins (click-TT Vereinsseite, VNr. 502)
+// Offizielle Spiellokale des Vereins (battv.de Vereinsseite, VNr. 502)
 export const VENUES = [
   {
     name: 'DJK Sporthalle Vogelstang',
@@ -31,7 +31,7 @@ export const VENUES = [
   },
 ];
 
-// Mannschaftskontakte laut click-TT "Mannschaften und Ligeneinteilung" 2026/27
+// Mannschaftskontakte laut battv.de "Mannschaften und Ligeneinteilung" 2026/27
 export const TEAM_CONTACTS = [
   { key: 'd1', contact: 'Kerstin Sommer' },
   { key: 'h1', contact: 'Robert Hackmann' },
@@ -79,21 +79,21 @@ export const PUBLIC_SOURCES = [
     badge: 'Verein',
   },
   {
-    title: 'click-TT BaTTV – Verein DJK Käfertal/Vogelstang (VNr. 502)',
-    subtitle: 'Offizielle Mannschafts- und Ligeneinteilung, Spielbetrieb und Ergebnisse 2026/27',
-    url: 'https://ttbw.click-tt.de/cgi-bin/WebObjects/nuLigaTTDE.woa/wa/clubTeams?club=6769',
+    title: 'battv.de – Sport: Mannschaftsspielbetrieb 2026/27',
+    subtitle: 'Ligen, Spielpläne, Tabellen und Ergebnisse des Badischen Tischtennis-Verbands',
+    url: 'https://www.battv.de/sport',
     badge: 'Verband / Tabelle',
   },
   {
-    title: 'click-TT BaTTV – Spielbetrieb des Vereins',
-    subtitle: 'Alle Begegnungen, Ergebnisse und Spielberichte der Saison 2026/27',
-    url: 'https://ttbw.click-tt.de/cgi-bin/WebObjects/nuLigaTTDE.woa/wa/clubMeetings?club=6769',
-    badge: 'Verband / Spielplan',
+    title: 'battv.de – Bezirk Rhein-Neckar',
+    subtitle: 'Spielbetrieb, Ergebnisse und Ansprechpartner des Bezirks Rhein-Neckar',
+    url: 'https://www.battv.de/bezirke-vereine/rhein-neckar',
+    badge: 'Verband / Bezirk',
   },
   {
-    title: 'myTischtennis.de – BaTTV click-TT',
-    subtitle: 'Ligen, Tabellen und Spielklassen des Badischen Tischtennis-Verbands',
-    url: 'https://www.mytischtennis.de/clicktt/BaTTV/26-27/verein/502/DJK-Kaefertal-Vogelst-V/funktionaere/',
-    badge: 'Verband / Archiv',
+    title: 'battv.de – Verein finden: DJK Käfertal/Vogelstang (VNr. 502)',
+    subtitle: 'Vereinsprofil mit Spiellokalen im Vereinsverzeichnis des BaTTV',
+    url: 'https://www.battv.de/bezirke-vereine/vereine',
+    badge: 'Verband / Verein',
   },
 ];

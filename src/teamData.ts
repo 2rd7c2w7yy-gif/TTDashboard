@@ -1,5 +1,5 @@
 /**
- * Baut aus dem click-TT-Snapshot (src/data/leagues.json) je DJK-Mannschaft
+ * Baut aus dem battv.de-Snapshot (src/data/leagues.json) je DJK-Mannschaft
  * genau die Datenstrukturen, die das Dashboard erwartet:
  * Tabelle (inkl. Heim/Auswärts-Split, Form, Rangverlauf), Spiellog und Termine.
  *
@@ -172,11 +172,11 @@ export type TeamProfile = {
 };
 
 const CLUB_NAME = CLUB.name;
-const FEDERATION = 'Badischer Tischtennis-Verband (BaTTV) – click-TT';
+const FEDERATION = 'Badischer Tischtennis-Verband (BaTTV) – battv.de';
 const WEEKDAYS_DE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
 /**
- * click-TT meldet noch nicht gespielte Begegnungen ohne Ergebnis.
+ * Der Verband (battv.de) meldet noch nicht gespielte Begegnungen ohne Ergebnis.
  * Gespielt ist eine Begegnung daher nur mit vorhandenem Ergebnis.
  */
 const SNAPSHOT_DAY = (snapshot.fetchedAt ?? new Date().toISOString()).slice(0, 10);
@@ -479,7 +479,7 @@ export function teamStatusReport(profile: TeamProfile): string {
   const today = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' });
 
   if (!profile.hasTable) {
-    return `**${profile.info.name} · ${profile.info.category} (Stand: ${today})**\nFür diese Mannschaft führt der Verband keine Tabelle.\n\n${next ? `• **Nächster Termin:** ${next.dateStr}, ${next.timeStr} – ${next.homeTeam} vs. ${next.awayTeam}\n${next.venue}` : '• Aktuell ist kein Termin hinterlegt.'}\n\nDie Daten stammen aus dem click-TT-Snapshot vom ${formatFetchedAt(SNAPSHOT_INFO.fetchedAt)}.`;
+    return `**${profile.info.name} · ${profile.info.category} (Stand: ${today})**\nFür diese Mannschaft führt der Verband keine Tabelle.\n\n${next ? `• **Nächster Termin:** ${next.dateStr}, ${next.timeStr} – ${next.homeTeam} vs. ${next.awayTeam}\n${next.venue}` : '• Aktuell ist kein Termin hinterlegt.'}\n\nDie Daten stammen aus dem battv.de-Snapshot vom ${formatFetchedAt(SNAPSHOT_INFO.fetchedAt)}.`;
   }
 
   const form = dj?.form ?? [];
@@ -491,14 +491,14 @@ ${last ? `• **Letztes Ergebnis (${last.shortLabel}):** ${resultWord(last.resul
 • **Form der letzten 5 Spiele:** ${form.length ? form.join(' – ') : '–'} (${form.reduce((acc, r) => acc + pointsOfResult(r), 0)} von ${form.length * 2} möglichen Punkten).
 • **Nächster Termin:** ${next ? `${next.dateStr}, ${next.timeStr} – ${next.homeTeam} vs. ${next.awayTeam} (${next.venue})` : 'kein Termin hinterlegt'}
 
-Alle Werte stammen aus dem click-TT-Snapshot vom ${formatFetchedAt(SNAPSHOT_INFO.fetchedAt)} – ohne externe Dienste, ohne API-Schlüssel.`;
+Alle Werte stammen aus dem battv.de-Snapshot vom ${formatFetchedAt(SNAPSHOT_INFO.fetchedAt)} – ohne externe Dienste, ohne API-Schlüssel.`;
 }
 
 export type TeamAnswer = { text: string; sources: Array<{ title: string; uri: string }> };
 
 const teamSources = () =>
   PUBLIC_SOURCES.map((s) => ({ title: s.title, uri: s.url })).concat([
-    { title: 'click-TT BaTTV – Verein DJK Käfertal/Vogelstang', uri: 'https://ttbw.click-tt.de/cgi-bin/WebObjects/nuLigaTTDE.woa/wa/clubTeams?club=6769' },
+    { title: 'battv.de – Sport: Ligen, Spielpläne, Tabellen 2026/27', uri: 'https://www.battv.de/sport' },
   ]);
 
 /** Regelbasierte Antworten je Mannschaft aus den lokalen Snapshot-Daten. */
@@ -521,7 +521,7 @@ export function buildTeamAnswer(profile: TeamProfile, question: string): TeamAns
       return { text: `Für die **${profile.info.category}** führt der Verband keine Tabelle.`, sources };
     }
     return {
-      text: `**${profile.info.league}** – Stand nach ${dj?.played ?? 0} Begegnungen:\n\n${profile.info.name}: **Platz ${dj?.rank}** mit **${dj?.ptsPlus}:${dj?.ptsMinus} Punkten** (${dj?.wins} Siege, ${dj?.draws} Remis, ${dj?.losses} Niederlagen).${profile.partialTable ? '\n\nHinweis: Im Snapshot liegt nur die eigene Tabellenzeile – die vollständige Tabelle findest du beim Verband (click-TT).' : ''}`,
+      text: `**${profile.info.league}** – Stand nach ${dj?.played ?? 0} Begegnungen:\n\n${profile.info.name}: **Platz ${dj?.rank}** mit **${dj?.ptsPlus}:${dj?.ptsMinus} Punkten** (${dj?.wins} Siege, ${dj?.draws} Remis, ${dj?.losses} Niederlagen).${profile.partialTable ? '\n\nHinweis: Im Snapshot liegt nur die eigene Tabellenzeile – die vollständige Tabelle findest du beim Verband (battv.de, Sport).' : ''}`,
       sources,
     };
   }

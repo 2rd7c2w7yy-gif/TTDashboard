@@ -16,9 +16,9 @@ Tabelle, Spielplan, Ergebnisse und alle Analysen verfügbar sind.
 
 - Die App liest ausschließlich den Snapshot `src/data/leagues.json` – kein API-Key, kein
   Netzwerkzugriff zur Laufzeit. `npm run fetch:data` aktualisiert den Snapshot
-  (`scripts/fetch-teams.mjs`; Quelle: click-TT BaTTV, `ttbw.click-tt.de`, Verein VNr. 502 / club=6769).
-  click-TT liefert HTML statt JSON; das Skript liest die Vereinsseiten
-  („Mannschaften und Ligeneinteilung“ sowie „Spielbetrieb und Ergebnisse“) aus.
+  (`scripts/fetch-teams.mjs`; Quelle: **battv.de**, Verein VNr. 502). click-TT wird vom
+  Verband abgeschaltet und wird nicht mehr abgefragt; Ergebnisse, Tabellen und Spielpläne
+  veröffentlicht der BaTTV auf battv.de (Sport, Bezirke, Vereine).
 - Der mitgelieferte Snapshot enthält pro Liga die eigene Tabellenzeile (Platz/Punkte laut Verband)
   sowie die zuletzt gemeldeten Begegnungen – er ist daher als „partial“ markiert; die App weist
   darauf hin und verlinkt die vollständigen Tabellen beim Verband.
@@ -48,7 +48,7 @@ npm run dev         # http://localhost:5173
 npm run build       # Produktion-Build nach dist/
 npm run preview     # Build lokal ausliefern
 npm run test:ui     # Selbsttest: Logik + UI (App.tsx in jsdom, fetch wird blockiert)
-npm run fetch:data  # Snapshot von click-TT neu abrufen (schreibt src/data/leagues.json)
+npm run fetch:data  # Snapshot gegen battv.de-Quellen aktualisieren (schreibt src/data/leagues.json)
 ```
 
 Voraussetzung: Node.js 18+ (getestet mit Node 22).

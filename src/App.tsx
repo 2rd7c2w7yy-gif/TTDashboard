@@ -101,7 +101,7 @@ function FormBadges({ formArray }) {
 export default function App() {
   const [darkMode, setDarkMode] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
-  // Aktive DJK-Mannschaft (Daten aus dem click-TT-Snapshot, siehe src/teamData.ts)
+  // Aktive DJK-Mannschaft (Daten aus dem battv.de-Snapshot, siehe src/teamData.ts)
   const [teamKey, setTeamKey] = useState(DEFAULT_TEAM_KEY);
   const team = useMemo(() => buildTeamProfile(teamKey), [teamKey]);
   const standings = team.standings;
@@ -1218,7 +1218,7 @@ export default function App() {
                   {team.partialTable && (
                     <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                       <Info className="w-3.5 h-3.5 flex-shrink-0" />
-                      Snapshot enthält die eigene Tabellenzeile – vollständige Liga-Tabelle siehe click-TT (Link im Tab „Verein & Assistent“). `npm run fetch:data` lädt den vollständigen Snapshot.
+                      Snapshot enthält die eigene Tabellenzeile – vollständige Liga-Tabelle siehe battv.de, Sport (Link im Tab „Verein & Assistent“). `npm run fetch:data` lädt den vollständigen Snapshot.
                     </p>
                   )}
                 </div>
@@ -1731,7 +1731,7 @@ export default function App() {
               {team.partialTable && (
                 <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <Info className="w-3.5 h-3.5 flex-shrink-0" />
-                  Im Snapshot liegt nur die eigene Tabellenzeile (Platz {djRow.rank}, {djRow.ptsPlus}:{djRow.ptsMinus} Pkt.) – vollständige Tabelle beim Verband: click-TT BaTTV, Verein VNr. 502.
+                  Im Snapshot liegt nur die eigene Tabellenzeile (Platz {djRow.rank}, {djRow.ptsPlus}:{djRow.ptsMinus} Pkt.) – vollständige Tabelle beim Verband: battv.de, Sport (Verein VNr. 502).
                 </p>
               )}
             </div>
